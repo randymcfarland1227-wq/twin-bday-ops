@@ -3,11 +3,12 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215k";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215k";
-import * as M from "./model.js?v=20261215k";
-import * as Song from "./song.js?v=20261215k";
-import * as Shared from "./shared.js?v=20261215k";
+import { icon, mark } from "./icons.js?v=20261215m";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215m";
+import * as M from "./model.js?v=20261215m";
+import * as Song from "./song.js?v=20261215m";
+import * as Shared from "./shared.js?v=20261215m";
+import * as Intro from "./intro.js?v=20261215m";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -372,6 +373,8 @@ const setSettings = (patch) => set({ settings: { ...state.settings, ...patch } }
 
 const trip = (id) => state.trips.find((t) => t.id === id) || state.trips[0];
 const cur = () => trip(state.locked || state.viewing);
+const PHONE_Q = typeof matchMedia === "function" ? matchMedia("(max-width: 899px)") : null;
+const isPhone = () => !!(PHONE_Q && PHONE_Q.matches);
 const short = (t) => (t && t.look && t.look.short) || (t && t.name) || "Trip";
 
 function sheetFor(t) {
@@ -472,6 +475,22 @@ function reelCard() {
   return `<section class="card reel-card" aria-label="Photos of Randy and Riley">
     <div class="reel-pair">${left}${right}</div>
     <button type="button" class="reel-edit" data-action="reel-open">${icon("camera", "xs")}Photos</button>
+  </section>`;
+}
+
+/** Phones: two slim rows of photos, rolling in opposite directions. */
+function reelStrip() {
+  const all = reelPhotos();
+  if (!all.length) return "";
+  const a = all.filter((_, i) => i % 2 === 0);
+  const b = all.filter((_, i) => i % 2 === 1);
+  const row = (list, dir) => {
+    const imgs = list.map((x) => `<img src="${x.src}" alt="" loading="lazy" decoding="async" />`).join("");
+    return `<div class="strip-row strip-${dir}"><div class="strip-track" style="--dur:${Math.max(26, list.length * 6)}s">${imgs}${imgs}</div></div>`;
+  };
+  return `<section class="strip" aria-label="Photos of Randy and Riley">
+    ${row(a, "right")}${row(b.length ? b : a, "left")}
+    <button type="button" class="strip-edit" data-action="reel-open" aria-label="Edit photos">${icon("camera", "xs")}</button>
   </section>`;
 }
 
@@ -624,6 +643,7 @@ function hero() {
       <p class="hero-sub">Turning 26 · Sun, Dec 27 · <b>${when}</b></p>
       ${countdown("cd-hero")}
     </div>
+    <button type="button" class="hero-replay" data-action="intro">${icon("play", "xs")}<span>Intro</span></button>
   </section>`;
 }
 
@@ -636,7 +656,7 @@ function tripTile(t) {
     <span class="tile-art">${poster(t.look.art, `tile-${t.id}`)}${state.locked === t.id ? `<span class="tile-lock">${icon("lock", "xs")}</span>` : ""}</span>
     <span class="tile-body">
       <span class="tile-name">${esc(short(t))}</span>
-      <span class="tile-meta">${esc(M.STAYS[t.stay].label)} · ${money(sheetFor(t).perStayingFriend)}</span>
+      <span class="tile-meta"><b>${money(sheetFor(t).perStayingFriend)}</b> · ${hrs(Math.min(t.driveHoursFromBaltimore || 99, t.driveHoursFromMorgantown || 99))}</span>
     </span>
     ${h.length ? `<span class="tile-hearts" aria-label="Hearted by ${h.join(" and ")}">${h.map((w) => avatar(w, "av-xs")).join("")}</span>` : ""}
   </button>`;
@@ -650,13 +670,13 @@ function vibe(label, who, score) {
   </div>`;
 }
 
-function tripCard(t) {
+function tripCard(t, focus = false) {
   const sheet = sheetFor(t);
   const locked = state.locked === t.id;
   const lockedOther = state.locked && !locked;
   const both = TWINS.every((w) => state.votes[w] === t.id);
   const on = t.id === cur().id;
-  return `<article class="card trip-card a-${t.look.accent} ${on ? "on" : ""} ${locked ? "is-locked" : ""}" id="trip-${esc(t.id)}">
+  return `<article class="card trip-card a-${t.look.accent} ${on ? "on" : ""} ${locked ? "is-locked" : ""} ${focus ? "is-focus" : ""}" ${focus ? "" : `id="trip-${esc(t.id)}"`}>
     <div class="tc-art" data-action="view" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="Plan the weekend with ${esc(short(t))}" aria-pressed="${on}">
       ${poster(t.look.art, `card-${t.id}`)}
       <div class="tc-over">
@@ -744,11 +764,21 @@ function viewTrip() {
     : h[0] && h[0] === h[1]
       ? `You both picked ${esc(short(trip(h[0])))}`
       : "Tap one, heart it, lock it";
+  if (isPhone()) {
+    return `${hero()}
+    ${reelStrip()}
+    ${secHead("Pick the trip", status)}
+    <div class="trip-pick" role="group" aria-label="Trips">
+      ${state.trips.map(tripTile).join("")}
+      ${state.trips.length < 8 ? `<button type="button" class="tile tile-add" data-action="trip-new">${icon("plus", "xs")}<span>Add</span></button>` : ""}
+    </div>
+    <div class="trip-focus">${tripCard(t, true)}</div>`;
+  }
   return `${hero()}
     ${reelCard()}
     ${secHead("Pick the trip", status)}
     <div class="trip-rail" id="trip-row">
-      ${state.trips.map(tripCard).join("")}
+      ${state.trips.map((x) => tripCard(x)).join("")}
       ${state.trips.length < 8 ? `<button type="button" class="card trip-add" data-action="trip-new"><span class="trip-add-ico">${icon("plus")}</span><b>Add a trip</b><small>Another city or cabin</small></button>` : ""}
     </div>
     ${compareCard()}`;
@@ -1379,9 +1409,28 @@ function readPersonForm() {
 /* Splash: phones need a tap before any sound                          */
 /* ------------------------------------------------------------------ */
 
+function playIntro() {
+  const host = document.getElementById("intro");
+  if (!host || Intro.isRunning()) return;
+  const where = state.locked ? `${esc(trip(state.locked).city || short(trip(state.locked)))}` : "";
+  const crew = state.people.filter((p) => p.status !== "out").length + 2;
+  document.body.classList.add("has-intro");
+  Intro.run(host, {
+    randy: photoSrcFor("Randy"),
+    riley: photoSrcFor("Riley"),
+    days: Math.max(0, daysToGo()),
+    crew,
+    whereHtml: where || "Destination: vote pending"
+  }).then(() => document.body.classList.remove("has-intro"));
+}
+
+function photoSrcFor(w) {
+  return state.photos[w] || TWIN_PHOTO[w];
+}
+
 function renderSplash() {
   const el = document.getElementById("splash");
-  if (!state.song || ui.entered) {
+  if (ui.entered) {
     el.hidden = true;
     el.innerHTML = "";
     document.body.classList.remove("has-splash");
@@ -1396,11 +1445,11 @@ function renderSplash() {
       <span class="hero-names"><span>Randy</span> <em>&amp;</em> <span>Riley</span></span>
       <span class="splash-sub">Turning 26 · Dec 26 to 28</span>
       ${countdown("cd-splash")}
-      <button type="button" class="splash-btn" data-action="enter">${icon("play", "xs")}Tap to open</button>
-      <span class="splash-song">${icon("music", "xs")}${esc(state.song.title || "With music")}</span>
+      <button type="button" class="splash-btn" data-action="enter">${icon("play", "xs")}Play the intro</button>
+      ${state.song ? `<span class="splash-song">${icon("music", "xs")}${esc(state.song.title || "With music")}</span>` : ""}
     </div>
   </div>
-  <button type="button" class="splash-quiet" data-action="enter-quiet">Open without sound</button>`;
+  <button type="button" class="splash-quiet" data-action="enter-quiet">Skip to the plan</button>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1408,6 +1457,12 @@ function renderSplash() {
 /* ------------------------------------------------------------------ */
 
 const VIEWS = { trip: viewTrip, crew: viewCrew, weekend: viewWeekend, money: viewMoney, todos: viewTodos };
+
+if (PHONE_Q) {
+  const onBp = () => render();
+  if (PHONE_Q.addEventListener) PHONE_Q.addEventListener("change", onBp);
+  else if (PHONE_Q.addListener) PHONE_Q.addListener(onBp);
+}
 
 function render() {
   renderTop();
@@ -1641,9 +1696,14 @@ document.addEventListener("click", async (e) => {
   switch (action) {
     case "enter":
       ui.entered = true;
-      Song.play();
+      if (state.song) Song.play();
       renderSplash();
       renderTop();
+      playIntro();
+      break;
+    case "intro":
+      if (state.song && !Song.isPlaying()) Song.play();
+      playIntro();
       break;
     case "enter-quiet":
       ui.entered = true;
