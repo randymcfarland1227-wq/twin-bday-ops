@@ -945,3 +945,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
   color: #ffd2ea; font-size: 12.5px; font-weight: 600; border: 1.5px dashed rgba(255, 170, 215, 0.6); border-radius: 12px; }
 .rs-add label:hover { background: rgba(255, 95, 168, 0.1); }
 @media (min-width: 600px) { .rs-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Crew lanes never overflow into the photo rails */
+.crew-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .crew-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { .crew-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -3,11 +3,11 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215i";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215i";
-import * as M from "./model.js?v=20261215i";
-import * as Song from "./song.js?v=20261215i";
-import * as Shared from "./shared.js?v=20261215i";
+import { icon, mark } from "./icons.js?v=20261215j";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215j";
+import * as M from "./model.js?v=20261215j";
+import * as Song from "./song.js?v=20261215j";
+import * as Shared from "./shared.js?v=20261215j";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
