@@ -121,7 +121,7 @@ export const INITIAL_DATA = {
     },
     {
       id: "cville-hybrid",
-      name: "The Hybrid Cabin",
+      name: "The Blue Ridge Cabin",
       city: "Charlottesville / Blue Ridge, VA",
       tagline: "Cabin in the woods for Riley, 15 minutes from a new city for you.",
       driveHoursFromBaltimore: 2.75,
