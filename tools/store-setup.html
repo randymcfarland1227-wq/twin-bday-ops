@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>store check</title>
+<pre id="o">running…</pre>
+<script type="module">
+const o = document.getElementById("o"); const log = (s) => (o.textContent += "\n" + s);
+const API = "https://jsonblob.com/api/jsonBlob";
+try {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ v: 1, made: Date.now() }) });
+  log("POST " + r.status);
+  for (const [k, v] of r.headers) log("  " + k + ": " + v);
+  const loc = r.headers.get("location") || r.headers.get("x-jsonblob-id");
+  log("ID=" + loc);
+  if (loc) {
+    const url = loc.startsWith("http") ? loc : API + "/" + loc;
+    const big = "x".repeat(Number(new URLSearchParams(location.search).get("kb") || 900) * 1024);
+    const p = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ v: 1, big }) });
+    log("PUT big " + p.status);
+    const g = await fetch(url, { headers: { Accept: "application/json" } });
+    const t = await g.text(); log("GET " + g.status + " len " + t.length);
+    const p2 = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ v: 1 }) });
+    log("PUT reset " + p2.status);
+  }
+} catch (e) { log("ERR " + e); }
+log("DONE");
+</script>
