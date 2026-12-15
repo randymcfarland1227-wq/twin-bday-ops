@@ -1011,8 +1011,10 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
 
 @media (max-width: 899px) {
   .reel-card { display: none; }
-  .hero { height: 176px; }
+  .hero { height: auto; min-height: 0; }
+  .hero-text { padding: 58px 14px 14px; }
   .hero-names { font-size: 24px; }
+  .cd { max-width: 100%; }
   .hero-sticker { width: 44px; height: 44px; }
   .hero-sticker span { font-size: 18px; }
   .sec-h { margin-top: 14px; }
