@@ -24,15 +24,16 @@ function stars(seed, n, w, h) {
   return `<g fill="#fff">${out}</g>`;
 }
 
-function floor(y0, color) {
+function floor(y0, color, w = 320, h = 200) {
   let lines = "";
-  for (let i = -9; i <= 9; i += 1) {
-    lines += `<line x1="160" y1="${y0}" x2="${160 + i * 46}" y2="200"/>`;
+  const c = w / 2;
+  for (let i = -11; i <= 11; i += 1) {
+    lines += `<line x1="${c}" y1="${y0}" x2="${c + i * 46}" y2="${h}"/>`;
   }
   let y = y0 + 3;
   let gap = 3;
-  while (y < 200) {
-    lines += `<line x1="0" y1="${y.toFixed(1)}" x2="320" y2="${y.toFixed(1)}"/>`;
+  while (y < h) {
+    lines += `<line x1="0" y1="${y.toFixed(1)}" x2="${w}" y2="${y.toFixed(1)}"/>`;
     y += gap;
     gap *= 1.5;
   }
@@ -136,8 +137,51 @@ const POSTERS = {
       ${skyline(29, 218, 330, 140, 56, "#24092e", "#ffd38a")}
       <rect y="140" width="320" height="60" fill="#1a0722"/>
       ${floor(140, "#ffb547")}`;
+  },
+  planet(id) {
+    return `
+      <defs>
+        <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0b0630"/><stop offset=".6" stop-color="#2b1a7a"/><stop offset="1" stop-color="#7b5cff"/>
+        </linearGradient>
+        <linearGradient id="${id}-pl" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#c9b8ff"/><stop offset=".5" stop-color="#8f6bff"/><stop offset="1" stop-color="#3a1f9e"/>
+        </linearGradient>
+        <linearGradient id="${id}-ring" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#4fe3c1" stop-opacity=".2"/><stop offset=".5" stop-color="#4fe3c1"/><stop offset="1" stop-color="#ff5fa8" stop-opacity=".3"/>
+        </linearGradient>
+        <radialGradient id="${id}-halo"><stop offset="0" stop-color="#a48bff" stop-opacity=".55"/><stop offset="1" stop-color="#a48bff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="320" height="200" fill="url(#${id}-sky)"/>
+      ${stars(51, 64, 320, 140)}
+      <circle cx="168" cy="82" r="90" fill="url(#${id}-halo)"/>
+      <ellipse cx="168" cy="84" rx="86" ry="15" fill="none" stroke="url(#${id}-ring)" stroke-width="5" transform="rotate(-14 168 84)"/>
+      <circle cx="168" cy="82" r="40" fill="url(#${id}-pl)"/>
+      <path d="M134 68 Q168 60 202 72 M130 86 Q168 78 206 90 M138 102 Q168 96 198 106" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/>
+      <path d="M82 104 A86 15 0 0 0 254 64" transform="rotate(-14 168 84)" fill="none" stroke="url(#${id}-ring)" stroke-width="5"/>
+      <circle cx="58" cy="44" r="5" fill="#ff5fa8"/><circle cx="270" cy="128" r="3.5" fill="#4fe3c1"/>
+      <rect y="146" width="320" height="54" fill="#0d0830"/>
+      ${floor(146, "#a48bff")}`;
   }
 };
+
+/* Big backdrop for the invite card: sunset sun over a neon floor. */
+export function inviteArt() {
+  const id = "inv";
+  return `<svg class="invite-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    ${stripedSun(id, 300, 170, 78, "#ffe27a", "#ff5fa8")}
+    ${skyline(83, 150, 410, 196, 44, "#130a30", "#ffcf7a")}
+    <rect y="196" width="400" height="64" fill="#0f0828"/>
+    ${floor(196, "#ff5fa8", 400, 260)}
+  </svg>`;
+}
+
+export const POSTER_KINDS = [
+  { id: "city", label: "City lights" },
+  { id: "cabin", label: "Cabin night" },
+  { id: "sun", label: "Sunset" },
+  { id: "planet", label: "Out there" }
+];
 
 export function poster(kind, id) {
   const draw = POSTERS[kind] || POSTERS.city;

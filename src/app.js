@@ -8,7 +8,7 @@
 import { INITIAL_DATA } from "./data.js";
 import { calculateScenarioBudget, getActiveOpsTasks, formatCurrency } from "./calculator.js";
 import { icon, mark } from "./icons.js";
-import { poster } from "./art.js";
+import { poster, inviteArt, POSTER_KINDS } from "./art.js";
 
 const STORAGE_KEY = "twin-bday:v2";
 const TWINS = ["Randy", "Riley"];
@@ -39,6 +39,35 @@ const TRIP_LOOK = {
   "richmond-hilton": { short: "Richmond", art: "city", accent: "pink" },
   "cville-hybrid": { short: "C'ville", art: "cabin", accent: "mint" },
   "raleigh-full-send": { short: "Raleigh", art: "sun", accent: "amber" }
+};
+const ACCENTS = [
+  { id: "pink", label: "Pink" },
+  { id: "mint", label: "Mint" },
+  { id: "amber", label: "Gold" },
+  { id: "violet", label: "Violet" }
+];
+const DAY_KEYS = ["Dec 26", "Dec 27 (BDAY)", "Dec 28", "Dec 29"];
+const DAY_LABEL = { "Dec 26": "Sat 26", "Dec 27 (BDAY)": "Sun 27", "Dec 28": "Mon 28", "Dec 29": "Tue 29" };
+const SLOTS = ["Morning", "Afternoon", "Evening", "Late Night"];
+
+/* To-dos grouped by when they need doing. Dates are suggested targets. */
+const STAGES = [
+  { id: "pick", title: "Pick the trip", when: new Date(2026, 11, 16), hint: "Agree on a city so everything else can follow." },
+  { id: "invite", title: "Invite the crew", when: new Date(2026, 11, 18), hint: "Get a headcount and deposits before booking." },
+  { id: "book", title: "Book it", when: new Date(2026, 11, 20), hint: "Lock the place to sleep, dinner and the cat plan." },
+  { id: "roll", title: "Roll out", when: new Date(2026, 11, 24), hint: "Last details before you hit the road." }
+];
+const STAGE_OF = {
+  "task-1": "pick",
+  "cond-hilton": "pick",
+  "task-3": "invite",
+  "cond-morgantown-friends": "invite",
+  "cond-cabin": "invite",
+  "task-2": "book",
+  "task-4": "book",
+  "cond-cat-sitter": "book",
+  "cond-cat-travel": "book",
+  "task-5": "roll"
 };
 
 const CATEGORY = {
@@ -84,6 +113,84 @@ const TASK_REASON = {
 /* State                                                               */
 /* ------------------------------------------------------------------ */
 
+const clampNum = (v, lo, hi, d = lo) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
+};
+const str = (v, max = 120) => String(v ?? "").trim().slice(0, max);
+
+function defaultTrips() {
+  return INITIAL_DATA.scenarios.map((sc) => ({
+    ...JSON.parse(JSON.stringify(sc)),
+    look: { ...TRIP_LOOK[sc.id] }
+  }));
+}
+
+function sanitizeTrip(t, i = 0) {
+  if (!t || typeof t !== "object") return null;
+  const id = str(t.id, 40).replace(/[^\w-]/g, "") || `trip-${i}`;
+  const lk = t.look || TRIP_LOOK[id] || {};
+  const timeline = (Array.isArray(t.timeline) ? t.timeline : [])
+    .slice(0, 24)
+    .map((it, n) => ({
+      id: str(it && it.id, 60).replace(/[^\w-]/g, "") || `${id}-p${n}`,
+      day: DAY_KEYS.includes(it && it.day) ? it.day : "Dec 27 (BDAY)",
+      timeSlot: SLOTS.includes(it && it.timeSlot) ? it.timeSlot : "Evening",
+      title: str(it && it.title, 100) || "Untitled plan",
+      category: CATEGORY[it && it.category] ? it.category : "food_drink",
+      estimatedTotalCost: Math.round(clampNum(it && it.estimatedTotalCost, 0, 100000, 0)),
+      splitBy: it && it.splitBy === "twins_only" ? "twins_only" : "all_guests"
+    }));
+  return {
+    id,
+    name: str(t.name, 60) || "Untitled trip",
+    city: str(t.city, 60),
+    tagline: str(t.tagline, 160),
+    driveHoursFromBaltimore: clampNum(t.driveHoursFromBaltimore, 0, 24, 3),
+    driveHoursFromMorgantown: clampNum(t.driveHoursFromMorgantown, 0, 24, 3),
+    vibeScores: {
+      sentimental: Math.round(clampNum(t.vibeScores && t.vibeScores.sentimental, 0, 10, 5)),
+      novelty: Math.round(clampNum(t.vibeScores && t.vibeScores.novelty, 0, 10, 5))
+    },
+    baseLodgingPerNight: {
+      hilton: Math.round(clampNum(t.baseLodgingPerNight && t.baseLodgingPerNight.hilton, 0, 5000, 200)),
+      cabin: Math.round(clampNum(t.baseLodgingPerNight && t.baseLodgingPerNight.cabin, 0, 10000, 350))
+    },
+    pros: (Array.isArray(t.pros) ? t.pros : []).map((x) => str(x, 140)).filter(Boolean).slice(0, 8),
+    cons: (Array.isArray(t.cons) ? t.cons : []).map((x) => str(x, 140)).filter(Boolean).slice(0, 8),
+    timeline,
+    look: {
+      short: str(lk.short, 18) || str(t.name, 18) || "Trip",
+      art: POSTER_KINDS.some((k) => k.id === lk.art) ? lk.art : "city",
+      accent: ACCENTS.some((a) => a.id === lk.accent) ? lk.accent : "violet"
+    }
+  };
+}
+
+function blankTrip() {
+  const id = `trip-${Date.now().toString(36)}`;
+  return {
+    id,
+    name: "",
+    city: "",
+    tagline: "",
+    driveHoursFromBaltimore: 3,
+    driveHoursFromMorgantown: 3,
+    vibeScores: { sentimental: 5, novelty: 5 },
+    baseLodgingPerNight: { hilton: 200, cabin: 350 },
+    pros: [],
+    cons: [],
+    timeline: [
+      { id: `${id}-p0`, day: "Dec 26", timeSlot: "Evening", title: "Welcome night out", category: "food_drink", estimatedTotalCost: 200, splitBy: "all_guests" },
+      { id: `${id}-p1`, day: "Dec 27 (BDAY)", timeSlot: "Evening", title: "Birthday dinner", category: "food_drink", estimatedTotalCost: 400, splitBy: "all_guests" },
+      { id: `${id}-p2`, day: "Dec 28", timeSlot: "Morning", title: "Drive home", category: "travel", estimatedTotalCost: 100, splitBy: "twins_only" }
+    ],
+    look: { short: "", art: "planet", accent: "violet" }
+  };
+}
+
+const DEFAULT_TRIPS_JSON = JSON.stringify(defaultTrips().map((t) => sanitizeTrip(t)));
+
 function defaultState() {
   const c = INITIAL_DATA.defaultConstraints;
   return {
@@ -102,6 +209,8 @@ function defaultState() {
     },
     votes: { Randy: null, Riley: null },
     locked: null,
+    trips: defaultTrips().map((t, i) => sanitizeTrip(t, i)),
+    photos: {},
     viewing: INITIAL_DATA.scenarios[1].id,
     items: {},
     done: {},
@@ -118,7 +227,12 @@ function clampGuests(g) {
 
 function mergeState(base, saved) {
   if (!saved || typeof saved !== "object") return base;
-  const ids = INITIAL_DATA.scenarios.map((s) => s.id);
+  const savedTrips = Array.isArray(saved.trips)
+    ? saved.trips.map((t, i) => sanitizeTrip(t, i)).filter(Boolean).slice(0, 8)
+    : [];
+  const seen = new Set();
+  const trips = (savedTrips.length ? savedTrips : base.trips).filter((t) => (seen.has(t.id) ? false : seen.add(t.id)));
+  const ids = trips.map((s) => s.id);
   const pickId = (v) => (ids.includes(v) ? v : null);
   const s = saved.settings || {};
   return {
@@ -134,7 +248,9 @@ function mergeState(base, saved) {
     },
     votes: { Randy: pickId(saved.votes?.Randy), Riley: pickId(saved.votes?.Riley) },
     locked: pickId(saved.locked),
-    viewing: pickId(saved.viewing) || base.viewing,
+    trips,
+    photos: cleanPhotos(saved.photos),
+    viewing: pickId(saved.viewing) || (ids.includes(base.viewing) ? base.viewing : ids[0]),
     items: saved.items && typeof saved.items === "object" ? saved.items : {},
     done: saved.done && typeof saved.done === "object" ? saved.done : {},
     custom: Array.isArray(saved.custom)
@@ -143,11 +259,21 @@ function mergeState(base, saved) {
           .map((t) => ({
             id: String(t.id),
             title: String(t.title).slice(0, 140),
-            owner: ["Randy", "Riley", "Both"].includes(t.owner) ? t.owner : "Both"
+            owner: ["Randy", "Riley", "Both"].includes(t.owner) ? t.owner : "Both",
+            stage: STAGES.some((g) => g.id === t.stage) ? t.stage : "book"
           }))
       : [],
     todoFilter: [null, "Randy", "Riley"].includes(saved.todoFilter) ? saved.todoFilter : null
   };
+}
+
+function cleanPhotos(p) {
+  const out = {};
+  if (!p || typeof p !== "object") return out;
+  for (const n of TWINS) {
+    if (typeof p[n] === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(p[n]) && p[n].length < 600000) out[n] = p[n];
+  }
+  return out;
 }
 
 function load() {
@@ -160,7 +286,7 @@ function load() {
 }
 
 let state = load();
-const ui = { tab: "trip", enter: true, editing: null, open: new Set(), confirmReset: false };
+const ui = { tab: "trip", enter: true, editing: null, open: new Set(), confirmReset: false, draft: null, draftNew: false, confirmDelete: false, draftError: null };
 const prevNums = new Map();
 
 function save() {
@@ -214,7 +340,7 @@ function edited(sc) {
 
 function allBudgets() {
   const c = constraints();
-  return INITIAL_DATA.scenarios.map((sc) => {
+  return state.trips.map((sc) => {
     const e = edited(sc);
     return { sc: e, budget: calculateScenarioBudget(e, c) };
   });
@@ -276,11 +402,15 @@ function daysToGo() {
   return Math.round((BIRTHDAY - today) / 86400000);
 }
 
-const trip = (id) => INITIAL_DATA.scenarios.find((s) => s.id === id);
+const trip = (id) => state.trips.find((s) => s.id === id) || state.trips[0];
+const short = (sc) => (sc && sc.look && sc.look.short) || (sc && sc.name) || "Trip";
 const other = (who) => (who === "Randy" ? "Riley" : "Randy");
 
 function avatar(who, cls = "") {
-  return `<span class="ava ava-${who.toLowerCase()} ${cls}" aria-hidden="true">${icon(who === "Randy" ? "skyline" : "cabin")}</span>`;
+  const pic = state.photos && state.photos[who];
+  return `<span class="ava ava-${who.toLowerCase()} ${pic ? "has-pic" : ""} ${cls}" aria-hidden="true">${
+    pic ? `<img src="${pic}" alt="" />` : `<span class="ava-txt">${who.slice(0, 2)}</span>`
+  }</span>`;
 }
 
 function ownerChip(owner) {
@@ -315,9 +445,9 @@ function seg(name, options, current, label) {
 function tripSeg(action, label) {
   return seg(
     action,
-    INITIAL_DATA.scenarios.map((sc) => ({
+    state.trips.map((sc) => ({
       value: sc.id,
-      html: `${state.locked === sc.id ? icon("lock", "xs") : ""}${esc(TRIP_LOOK[sc.id].short)}`
+      html: `${state.locked === sc.id ? icon("lock", "xs") : ""}${esc(short(sc))}`
     })),
     state.viewing,
     label
@@ -454,24 +584,40 @@ function viewTrip(budgets) {
   const people = 2 + Object.values(s.guests).reduce((a, b) => a + b, 0);
   const lockedSc = state.locked ? trip(state.locked) : null;
 
+  const hostCard = (who, home, vibe) => {
+    const has = Boolean(state.photos[who]);
+    return `<div class="host host-${who.toLowerCase()}">
+      <label class="host-photo" title="${has ? "Change" : "Add"} ${who}'s photo">
+        ${avatar(who, "xl")}
+        <span class="host-cam">${icon(has ? "pencil" : "camera", "xs")}</span>
+        <input type="file" accept="image/*" class="sr" data-photo="${who}" aria-label="${has ? "Change" : "Add"} a photo of ${who}" />
+      </label>
+      <span class="host-text"><b>${who}</b><small>${home}</small><em>${vibe}</em></span>
+      ${has ? `<button type="button" class="host-remove" data-action="photo-del" data-who="${who}" aria-label="Remove ${who}'s photo">${icon("x", "xs")}</button>` : ""}
+    </div>`;
+  };
+
   const invite = `
-    <section class="invite card">
-      <div class="invite-glow" aria-hidden="true"></div>
+    <section class="invite glass">
+      ${inviteArt()}
+      <div class="invite-shade" aria-hidden="true"></div>
+      <div class="sticker" aria-hidden="true"><b>26</b><small>Dec 27</small></div>
       <div class="invite-top">
-        <p class="eyebrow">Sun · Dec 27 · 2026</p>
-        <h1 class="invite-title"><span class="chrome">Randy &amp; Riley</span></h1>
+        <p class="eyebrow eyebrow-chip">${icon("cake", "xs")}Sun · Dec 27 · 2026</p>
+        <h1 class="invite-title"><span class="chrome">Randy</span><span class="amp">&amp;</span><span class="chrome">Riley</span></h1>
         <p class="invite-sub">Twin birthday weekend. Pick a city, bring the crew.</p>
       </div>
       <div class="hosts">
-        <div class="host host-randy">${avatar("Randy")}<span><b>Randy</b><small>Baltimore · new city, big night out</small></span></div>
-        <div class="host host-riley">${avatar("Riley")}<span><b>Riley</b><small>Morgantown · cozy cabin, mimosas &amp; manhunt</small></span></div>
+        ${hostCard("Randy", "Baltimore", "New city, big night out")}
+        ${hostCard("Riley", "Morgantown", "Cozy cabin, mimosas &amp; manhunt")}
       </div>
+      <p class="photo-hint">${icon("camera", "xs")}Tap a circle to add a photo. Photos stay on this phone.</p>
       <div class="stat-row">
         <button type="button" class="stat ${lockedSc ? "is-done" : ""}" data-action="go" data-value="trip-pick">
-          <small>Trip</small><b>${lockedSc ? esc(TRIP_LOOK[lockedSc.id].short) : "Not picked"}</b>
+          <small>Trip</small><b>${lockedSc ? esc(short(lockedSc)) : "Not picked"}</b>
         </button>
         <button type="button" class="stat" data-action="go" data-value="crew">
-          <small>Crew</small><b>${people} · ${s.nights} nights</b>
+          <small>Crew</small><b>${people} people</b>
         </button>
         <button type="button" class="stat ${doneN === tasks.length && tasks.length ? "is-done" : ""}" data-action="go" data-value="todos">
           <small>To-dos</small><b>${doneN} of ${tasks.length}</b>
@@ -486,14 +632,20 @@ function viewTrip(budgets) {
           "Who's using this phone"
         )}
       </div>
-    </section>`;
+    </section>
+    <div class="marquee" aria-hidden="true"><div class="marquee-in">${Array.from({ length: 2 })
+      .map(
+        () =>
+          `<span>Randy</span>${icon("sparkle", "fill")}<span class="o">Riley</span>${icon("sparkle", "fill")}<span>Turning 26</span>${icon("sparkle", "fill")}<span class="o">Dec 27</span>${icon("sparkle", "fill")}<span>${daysToGo() > 0 ? `${daysToGo()} days to go` : "It's here"}</span>${icon("sparkle", "fill")}`
+      )
+      .join("")}</div></div>`;
 
   const pickLine = (who) => {
     const id = state.votes[who];
     return `<div class="pick pick-${who.toLowerCase()} ${id ? "has" : ""}">
       ${avatar(who, "sm")}
       <span class="pick-name">${who}</span>
-      <span class="pick-val">${id ? `${icon("heart", "fill xs")}${esc(TRIP_LOOK[id].short)}` : "hasn't picked"}</span>
+      <span class="pick-val">${id ? `${icon("heart", "fill xs")}${esc(short(trip(id)))}` : "hasn't picked"}</span>
     </div>`;
   };
 
@@ -522,23 +674,24 @@ function viewTrip(budgets) {
 
   const cards = budgets
     .map(({ sc, budget }) => {
-      const look = TRIP_LOOK[sc.id];
+      const look = sc.look;
       const isLocked = state.locked === sc.id;
       const dim = state.locked && !isLocked;
       const b = badges(sc.id);
       return `
-      <article class="trip a-${look.accent} ${isLocked ? "is-locked" : ""} ${dim ? "is-dim" : ""}" aria-labelledby="t-${sc.id}">
+      <article id="trip-${sc.id}" class="trip a-${look.accent} ${isLocked ? "is-locked" : ""} ${dim ? "is-dim" : ""}" aria-labelledby="t-${sc.id}">
         <div class="trip-art">
           ${poster(look.art, sc.id)}
+          <button type="button" class="art-edit" data-action="trip-open" data-id="${sc.id}" aria-label="Edit ${esc(sc.name)}">${icon("pencil", "xs")}Edit</button>
           <div class="price-tag" aria-label="About ${money(budget.perOvernightFriendCost)} for each friend who stays over">
             <b>${num(`card-${sc.id}`, budget.perOvernightFriendCost)}</b><small>per friend</small>
           </div>
           ${isLocked ? `<div class="stamp">${icon("lock", "xs")}Locked in</div>` : ""}
         </div>
         <div class="trip-body">
-          <p class="eyebrow">${icon("pin", "xs")}${esc(sc.city)}</p>
-          <h3 id="t-${sc.id}" class="trip-name">${esc(sc.name)}</h3>
-          <p class="trip-tag">${esc(sc.tagline)}</p>
+          <p class="eyebrow">${icon("pin", "xs")}${esc(sc.city || "Somewhere new")}</p>
+          <h3 id="t-${sc.id}" class="trip-name"><button type="button" data-action="trip-open" data-id="${sc.id}">${esc(sc.name)}</button></h3>
+          ${sc.tagline ? `<p class="trip-tag">${esc(sc.tagline)}</p>` : ""}
           ${b.length ? `<ul class="tags">${b.map((x) => `<li>${icon(x.icon, "xs")}${x.text}</li>`).join("")}</ul>` : ""}
 
           <div class="drives">
@@ -551,12 +704,12 @@ function viewTrip(budgets) {
             ${meter("Randy's new-city", sc.vibeScores.novelty, "randy")}
           </div>
 
-          ${details(
+          ${sc.pros.length || sc.cons.length ? details(
             `pc-${sc.id}`,
             "Why it's great, what to watch",
             `<ul class="pros">${sc.pros.map((p) => `<li>${icon("check", "xs")}${esc(p)}</li>`).join("")}</ul>
              <ul class="cons">${sc.cons.map((c) => `<li>${icon("watch", "xs")}${esc(c)}</li>`).join("")}</ul>`
-          )}
+          ) : ""}
 
           <div class="rsvp" role="group" aria-label="Hearts for ${esc(sc.name)}">
             ${TWINS.map((n) => {
@@ -574,7 +727,12 @@ function viewTrip(budgets) {
         </div>
       </article>`;
     })
-    .join("");
+    .join("") + (state.trips.length < 8 ? `
+      <button type="button" class="trip trip-add" data-action="trip-new">
+        <span class="trip-add-ico">${icon("plus")}</span>
+        <b>Add a trip</b>
+        <small>Another city, a cabin, anywhere. It gets its own poster, plans and prices.</small>
+      </button>` : "");
 
   const rows = [
     { label: "Each friend staying over", fn: (x) => x.budget.perOvernightFriendCost, fmt: money, dir: "min" },
@@ -586,7 +744,7 @@ function viewTrip(budgets) {
   ];
   const table = `<table class="compare">
       <thead><tr><th scope="col"><span class="sr">What</span></th>${budgets
-        .map(({ sc }) => `<th scope="col">${esc(TRIP_LOOK[sc.id].short)}</th>`)
+        .map(({ sc }) => `<th scope="col">${esc(short(sc))}</th>`)
         .join("")}</tr></thead>
       <tbody>${rows
         .map((r) => {
@@ -604,10 +762,10 @@ function viewTrip(budgets) {
 
   return `
     ${invite}
-    <div class="section-title" id="trip-pick"><h2>Pick the trip</h2><span class="hint-swipe">Swipe for all three</span></div>
+    <div class="section-title" id="trip-pick"><h2>Pick the trip</h2><span class="hint-swipe">Swipe to see them all</span></div>
     ${status}
     <div class="trip-row" id="trip-row">${cards}</div>
-    <div class="dots" id="trip-dots" aria-hidden="true">${budgets.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>
+    <div class="dots" id="trip-dots" aria-hidden="true">${budgets.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}${state.trips.length < 8 ? "<i></i>" : ""}</div>
     <section class="card pad">
       ${details(
         "compare",
@@ -661,13 +819,13 @@ function viewCrew(budgets) {
 
   const lodgingPrice = (o) => {
     const b = calculateScenarioBudget(viewSc, constraints({ lodgingMode: o.id }));
-    return `<span class="choice-price">${money(b.perOvernightFriendCost)} per friend in ${esc(TRIP_LOOK[viewSc.id].short)}</span>`;
+    return `<span class="choice-price">${money(b.perOvernightFriendCost)} per friend in ${esc(short(viewSc))}</span>`;
   };
 
   return `
     <header class="page-head">
-      <p class="eyebrow">02 · Crew</p>
-      <h1>Who's coming</h1>
+      <p class="eyebrow eyebrow-chip">${icon("users", "xs")}02 · Crew</p>
+      <h1>Who's <span class="grad">coming</span></h1>
       <p>Change anything here and every price on every tab updates.</p>
     </header>
 
@@ -798,8 +956,8 @@ function viewWeekend(budgets) {
 
   return `
     <header class="page-head">
-      <p class="eyebrow">03 · Weekend</p>
-      <h1>The weekend</h1>
+      <p class="eyebrow eyebrow-chip">${icon("calendar", "xs")}03 · Weekend</p>
+      <h1>The <span class="grad">weekend</span></h1>
       <p>Switch off anything you'd skip. Edit a price when you get a real quote.</p>
     </header>
     ${tripSeg("view", "Which trip's weekend")}
@@ -859,8 +1017,8 @@ function viewMoney(budgets) {
 
   return `
     <header class="page-head">
-      <p class="eyebrow">04 · Money</p>
-      <h1>Who pays what</h1>
+      <p class="eyebrow eyebrow-chip">${icon("wallet", "xs")}04 · Money</p>
+      <h1>Who pays <span class="grad">what</span></h1>
       <p>Room costs split by everyone sleeping over. Group plans split by everyone.</p>
     </header>
     ${tripSeg("view", "Which trip's costs")}
@@ -924,14 +1082,23 @@ function viewMoney(budgets) {
 /* Tab: To-dos                                                         */
 /* ------------------------------------------------------------------ */
 
+const fmtDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+function stageOf(t) {
+  if (STAGE_OF[t.id]) return STAGE_OF[t.id];
+  const c = state.custom.find((x) => x.id === t.id);
+  return (c && c.stage) || "book";
+}
+
 function viewTodos() {
   const tasks = activeTasks();
   const filter = state.todoFilter;
-  const mine = filter ? tasks.filter((t) => t.owner === filter || t.owner === "Both") : tasks;
-  const open = mine.filter((t) => !t.done);
-  const done = mine.filter((t) => t.done);
+  const mine = (t) => !filter || t.owner === filter || t.owner === "Both";
   const doneAll = tasks.filter((t) => t.done).length;
   const ratio = tasks.length ? doneAll / tasks.length : 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const current = STAGES.find((g) => tasks.some((t) => stageOf(t) === g.id && !t.done));
 
   const row = (t) => `<li class="todo ${t.done ? "is-done" : ""}">
       <button type="button" class="check" role="checkbox" aria-checked="${t.done}" data-action="task" data-id="${esc(t.id)}">
@@ -942,19 +1109,58 @@ function viewTodos() {
       ${t.isCustom ? `<button type="button" class="icon-btn sm" data-action="task-del" data-id="${esc(t.id)}" aria-label="Remove ${esc(t.title)}">${icon("x")}</button>` : ""}
     </li>`;
 
+  const stages = STAGES.map((g, i) => {
+    const all = tasks.filter((t) => stageOf(t) === g.id);
+    if (!all.length) return "";
+    const shown = all.filter(mine);
+    const left = all.filter((t) => !t.done).length;
+    const complete = left === 0;
+    const isNow = current && current.id === g.id;
+    const late = !complete && g.when < today;
+    const chip = complete
+      ? `<span class="chip chip-done">${icon("check", "xs")}All done</span>`
+      : late
+        ? `<span class="chip chip-late">${icon("clock", "xs")}Was ${fmtDay(g.when)}</span>`
+        : `<span class="chip">${icon("calendar", "xs")}By ${fmtDay(g.when)}</span>`;
+    return `<li class="stage ${complete ? "is-complete" : ""} ${isNow ? "is-now" : ""}">
+      <span class="stage-dot" aria-hidden="true">${complete ? icon("check") : `<b>${i + 1}</b>`}</span>
+      <section class="stage-card glass" aria-labelledby="st-${g.id}">
+        <header class="stage-head">
+          <div>
+            ${isNow ? `<p class="eyebrow eyebrow-chip">${icon("star", "xs")}Up next</p>` : ""}
+            <h2 id="st-${g.id}">${g.title}</h2>
+            <p>${g.hint}</p>
+          </div>
+          <div class="stage-side">${chip}<small>${all.length - left} of ${all.length}</small></div>
+        </header>
+        <div class="stage-bar"><i style="width:${((100 * (all.length - left)) / all.length).toFixed(1)}%"></i></div>
+        ${
+          shown.length
+            ? `<ul class="todos">${shown.map(row).join("")}</ul>`
+            : `<p class="stage-empty">Nothing here for ${esc(filter)}.</p>`
+        }
+      </section>
+    </li>`;
+  }).join("");
+
   return `
     <header class="page-head">
-      <p class="eyebrow">05 · To-dos</p>
-      <h1>To-do list</h1>
+      <p class="eyebrow eyebrow-chip">${icon("list", "xs")}05 · To-dos</p>
+      <h1>Countdown <span class="grad">plan</span></h1>
       <p>${
         tasks.length && doneAll === tasks.length
           ? "Everything's handled. Enjoy the weekend."
-          : `${tasks.length - doneAll} left before the weekend. This list changes with your choices on Crew.`
+          : current
+            ? `Four steps from now to Dec 26. You're on <b>${current.title.toLowerCase()}</b>.`
+            : "Four steps from now to Dec 26."
       }</p>
     </header>
 
-    <section class="card pad progress-card">
-      <div class="progress-top"><b>${num("done", doneAll, "n")} <span>of ${tasks.length} done</span></b></div>
+    <section class="glass pad progress-card">
+      <div class="progress-top">
+        <b>${num("done", doneAll, "n")} <span>of ${tasks.length} done</span></b>
+        <span class="progress-pct">${Math.round(ratio * 100)}%</span>
+      </div>
       <div class="progress"><i style="width:${(ratio * 100).toFixed(1)}%"></i></div>
       ${seg(
         "filter",
@@ -968,26 +1174,293 @@ function viewTodos() {
       )}
     </section>
 
-    ${
-      open.length
-        ? `<ul class="todos">${open.map(row).join("")}</ul>`
-        : `<div class="empty card-flat">${icon("check")}<span>Nothing open${filter ? ` for ${filter}` : ""}.</span></div>`
-    }
+    <ol class="stages">${stages}</ol>
 
-    <form class="add card-flat" data-form="task">
+    <form class="add glass" data-form="task">
+      <p class="add-title">${icon("plus", "xs")}Add your own to-do</p>
       <label class="sr" for="new-task">New to-do</label>
-      <input id="new-task" name="title" type="text" maxlength="140" placeholder="Add a to-do" autocomplete="off" />
-      <label class="sr" for="new-owner">Who does it</label>
-      <select id="new-owner" name="owner">
-        <option value="Both">Both</option>
-        <option value="Randy" ${state.me === "Randy" ? "selected" : ""}>Randy</option>
-        <option value="Riley" ${state.me === "Riley" ? "selected" : ""}>Riley</option>
-      </select>
-      <button type="submit" class="btn btn-primary btn-sm" aria-label="Add to-do">${icon("plus", "xs")}Add</button>
+      <input id="new-task" name="title" type="text" maxlength="140" placeholder="Pick up the cake" autocomplete="off" />
+      <div class="add-row">
+        <label class="sr" for="new-owner">Who does it</label>
+        <select id="new-owner" name="owner">
+          <option value="Both">Both of us</option>
+          <option value="Randy" ${state.me === "Randy" ? "selected" : ""}>Randy</option>
+          <option value="Riley" ${state.me === "Riley" ? "selected" : ""}>Riley</option>
+        </select>
+        <label class="sr" for="new-stage">When</label>
+        <select id="new-stage" name="stage">
+          ${STAGES.map((g) => `<option value="${g.id}" ${current && current.id === g.id ? "selected" : ""}>${g.title}</option>`).join("")}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">${icon("plus", "xs")}Add</button>
+      </div>
     </form>
-
-    ${done.length ? details("done-group", `Done <small>${done.length}</small>`, `<ul class="todos">${done.map(row).join("")}</ul>`, "fold-done") : ""}
   `;
+}
+
+/* ------------------------------------------------------------------ */
+/* Trip editor (sheet)                                                 */
+/* ------------------------------------------------------------------ */
+
+function openEditor(id) {
+  if (id) {
+    const sc = edited(trip(id));
+    ui.draft = JSON.parse(JSON.stringify({ ...sc, timeline: sc.timeline.map(({ enabled, ...it }) => it) }));
+    ui.draftNew = false;
+  } else {
+    ui.draft = blankTrip();
+    ui.draftNew = true;
+  }
+  ui.confirmDelete = false;
+  ui.draftError = null;
+  renderLayer();
+  document.body.classList.add("no-scroll");
+  setTimeout(() => document.getElementById("ed-name")?.focus({ preventScroll: true }), REDUCED ? 0 : 260);
+}
+
+function closeEditor() {
+  ui.draft = null;
+  ui.confirmDelete = false;
+  ui.draftError = null;
+  document.body.classList.remove("no-scroll");
+  renderLayer();
+}
+
+/* Read every field of the open editor back into ui.draft, so a re-render never loses typing. */
+function readDraft(form) {
+  if (!form || !ui.draft) return;
+  const f = new FormData(form);
+  const d = ui.draft;
+  d.name = String(f.get("name") || "");
+  d.city = String(f.get("city") || "");
+  d.tagline = String(f.get("tagline") || "");
+  d.look = { short: String(f.get("short") || ""), art: String(f.get("art") || d.look.art), accent: String(f.get("accent") || d.look.accent) };
+  d.driveHoursFromBaltimore = Number(f.get("driveB"));
+  d.driveHoursFromMorgantown = Number(f.get("driveM"));
+  d.vibeScores = { sentimental: Number(f.get("cozy")), novelty: Number(f.get("novel")) };
+  d.baseLodgingPerNight = { hilton: Number(f.get("hilton")), cabin: Number(f.get("cabin")) };
+  const lines = (v) => String(v || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  d.pros = lines(f.get("pros"));
+  d.cons = lines(f.get("cons"));
+  d.timeline = d.timeline.map((it, n) => ({
+    id: it.id,
+    day: String(f.get(`p-day-${n}`) || it.day),
+    timeSlot: String(f.get(`p-slot-${n}`) || it.timeSlot),
+    title: String(f.get(`p-title-${n}`) ?? it.title),
+    category: String(f.get(`p-cat-${n}`) || it.category),
+    estimatedTotalCost: Number(f.get(`p-cost-${n}`)) || 0,
+    splitBy: f.get(`p-us-${n}`) ? "twins_only" : "all_guests"
+  }));
+}
+
+function field(id, label, input, help = "") {
+  return `<div class="fld"><label for="${id}">${label}</label>${input}${help ? `<small>${help}</small>` : ""}</div>`;
+}
+
+function editorSheet() {
+  const d = ui.draft;
+  if (!d) return "";
+  const lk = d.look || {};
+  const plans = d.timeline
+    .map((it, n) => {
+      const opt = (list, cur, lab = (x) => x) => list.map((x) => `<option value="${esc(x)}" ${x === cur ? "selected" : ""}>${esc(lab(x))}</option>`).join("");
+      return `<li class="plan-row">
+        <div class="plan-when">
+          <label class="sr" for="p-day-${n}">Day</label>
+          <select id="p-day-${n}" name="p-day-${n}">${opt(DAY_KEYS, it.day, (x) => DAY_LABEL[x])}</select>
+          <label class="sr" for="p-slot-${n}">Time of day</label>
+          <select id="p-slot-${n}" name="p-slot-${n}">${opt(SLOTS, it.timeSlot)}</select>
+        </div>
+        <label class="sr" for="p-title-${n}">What's the plan</label>
+        <input id="p-title-${n}" name="p-title-${n}" class="plan-title" type="text" maxlength="100" value="${esc(it.title)}" placeholder="What's the plan" />
+        <div class="plan-meta">
+          <span class="money-in"><span aria-hidden="true">$</span><label class="sr" for="p-cost-${n}">Total cost</label><input id="p-cost-${n}" name="p-cost-${n}" type="number" inputmode="numeric" min="0" max="100000" step="5" value="${esc(it.estimatedTotalCost)}" /></span>
+          <label class="sr" for="p-cat-${n}">Kind of plan</label>
+          <select id="p-cat-${n}" name="p-cat-${n}">${Object.entries(CATEGORY).map(([k, v]) => `<option value="${k}" ${k === it.category ? "selected" : ""}>${v.label}</option>`).join("")}</select>
+          <label class="mini-check"><input type="checkbox" name="p-us-${n}" ${it.splitBy === "twins_only" ? "checked" : ""} /><span class="box" aria-hidden="true">${icon("check")}</span>Just us two pay</label>
+          <button type="button" class="icon-btn sm" data-action="plan-del" data-n="${n}" aria-label="Remove ${esc(it.title || "this plan")}">${icon("trash")}</button>
+        </div>
+      </li>`;
+    })
+    .join("");
+
+  return `
+    <div class="scrim show" data-action="trip-close"></div>
+    <div class="sheet sheet-tall a-${esc(lk.accent || "violet")}" role="dialog" aria-modal="true" aria-labelledby="ed-title">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="ed-title">${ui.draftNew ? "Add a trip" : `Edit ${esc(d.name || "trip")}`}</h2>
+        <button type="button" class="icon-btn" data-action="trip-close" aria-label="Close without saving">${icon("x")}</button>
+      </div>
+      <form class="sheet-body editor" data-form="trip" novalidate>
+        <div class="ed-preview" id="ed-preview">${poster(lk.art, "ed")}</div>
+
+        <fieldset class="ed-group">
+          <legend>The basics</legend>
+          ${field("ed-name", "Trip name", `<input id="ed-name" name="name" type="text" maxlength="60" required value="${esc(d.name)}" placeholder="Asheville cabin weekend" ${ui.draftError ? 'aria-invalid="true" aria-describedby="ed-err"' : ""} />`)}
+          ${ui.draftError ? `<p class="ed-err" id="ed-err">${esc(ui.draftError)}</p>` : ""}
+          <div class="fld-row">
+            ${field("ed-short", "Short name", `<input id="ed-short" name="short" type="text" maxlength="18" value="${esc(lk.short || "")}" placeholder="Asheville" />`, "Used on buttons")}
+            ${field("ed-city", "City", `<input id="ed-city" name="city" type="text" maxlength="60" value="${esc(d.city)}" placeholder="Asheville, NC" />`)}
+          </div>
+          ${field("ed-tag", "One line about it", `<input id="ed-tag" name="tagline" type="text" maxlength="160" value="${esc(d.tagline)}" placeholder="Mountains, a hot tub and a big dinner" />`)}
+        </fieldset>
+
+        <fieldset class="ed-group">
+          <legend>Poster</legend>
+          <div class="pick-art" role="radiogroup" aria-label="Poster style">
+            ${POSTER_KINDS.map((k) => `<label class="art-opt"><input type="radio" name="art" value="${k.id}" ${k.id === lk.art ? "checked" : ""} /><span class="art-thumb">${poster(k.id, `th-${k.id}`)}</span><span>${k.label}</span></label>`).join("")}
+          </div>
+          <div class="pick-accent" role="radiogroup" aria-label="Color">
+            ${ACCENTS.map((a) => `<label class="acc-opt acc-${a.id}"><input type="radio" name="accent" value="${a.id}" ${a.id === lk.accent ? "checked" : ""} /><i aria-hidden="true"></i><span>${a.label}</span></label>`).join("")}
+          </div>
+        </fieldset>
+
+        <fieldset class="ed-group">
+          <legend>Getting there and sleeping</legend>
+          <div class="fld-row">
+            ${field("ed-db", "Hours from Baltimore", `<input id="ed-db" name="driveB" type="number" inputmode="decimal" min="0" max="24" step="0.25" value="${esc(d.driveHoursFromBaltimore)}" />`)}
+            ${field("ed-dm", "Hours from Morgantown", `<input id="ed-dm" name="driveM" type="number" inputmode="decimal" min="0" max="24" step="0.25" value="${esc(d.driveHoursFromMorgantown)}" />`)}
+          </div>
+          <div class="fld-row">
+            ${field("ed-hil", "Hilton room a night", `<span class="money-in"><span aria-hidden="true">$</span><input id="ed-hil" name="hilton" type="number" inputmode="numeric" min="0" max="5000" step="5" value="${esc(d.baseLodgingPerNight.hilton)}" /></span>`, "Before any discount")}
+            ${field("ed-cab", "Cabin a night", `<span class="money-in"><span aria-hidden="true">$</span><input id="ed-cab" name="cabin" type="number" inputmode="numeric" min="0" max="10000" step="5" value="${esc(d.baseLodgingPerNight.cabin)}" /></span>`, "The whole place")}
+          </div>
+        </fieldset>
+
+        <fieldset class="ed-group">
+          <legend>The vibe</legend>
+          ${field("ed-cozy", `Cozy and sentimental <output for="ed-cozy" id="o-cozy">${esc(d.vibeScores.sentimental)}</output>`, `<input id="ed-cozy" name="cozy" type="range" min="0" max="10" step="1" value="${esc(d.vibeScores.sentimental)}" class="range r-riley" />`, "Riley's side")}
+          ${field("ed-novel", `New city energy <output for="ed-novel" id="o-novel">${esc(d.vibeScores.novelty)}</output>`, `<input id="ed-novel" name="novel" type="range" min="0" max="10" step="1" value="${esc(d.vibeScores.novelty)}" class="range r-randy" />`, "Randy's side")}
+        </fieldset>
+
+        <fieldset class="ed-group">
+          <legend>Plans <small>${d.timeline.length}</small></legend>
+          <ul class="plan-list">${plans || `<li class="plan-empty">No plans yet.</li>`}</ul>
+          ${d.timeline.length < 24 ? `<button type="button" class="btn btn-glass btn-sm" data-action="plan-add">${icon("plus", "xs")}Add a plan</button>` : ""}
+        </fieldset>
+
+        <fieldset class="ed-group">
+          <legend>Why it's great, what to watch</legend>
+          ${field("ed-pros", "Good stuff", `<textarea id="ed-pros" name="pros" rows="3" placeholder="One per line">${esc(d.pros.join("\n"))}</textarea>`, "One per line")}
+          ${field("ed-cons", "Watch out for", `<textarea id="ed-cons" name="cons" rows="3" placeholder="One per line">${esc(d.cons.join("\n"))}</textarea>`, "One per line")}
+        </fieldset>
+
+        ${
+          ui.draftNew
+            ? ""
+            : ui.confirmDelete
+              ? `<div class="ed-danger" role="alert">
+                  <p><b>Delete ${esc(d.name || "this trip")}?</b> Its plans, price changes and any hearts on it go too.</p>
+                  <div class="sheet-actions">
+                    <button type="button" class="btn btn-glass btn-sm" data-action="trip-del-cancel">Keep it</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-action="trip-del-do">${icon("trash", "xs")}Delete it</button>
+                  </div>
+                </div>`
+              : state.trips.length > 1
+                ? `<button type="button" class="text-btn danger-link" data-action="trip-del-ask">${icon("trash", "xs")}Delete this trip</button>`
+                : ""
+        }
+      </form>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-glass" data-action="trip-close">Cancel</button>
+        <button type="button" class="btn btn-primary" data-action="trip-save">${icon("check", "xs")}${ui.draftNew ? "Add trip" : "Save changes"}</button>
+      </div>
+    </div>`;
+}
+
+function renderLayer() {
+  const layer = document.getElementById("layer");
+  if (!layer) return;
+  const body = layer.querySelector(".sheet-body");
+  const top = body ? body.scrollTop : 0;
+  const fresh = !layer.querySelector(".sheet") && ui.draft;
+  layer.innerHTML = editorSheet();
+  const nb = layer.querySelector(".sheet-body");
+  if (nb) nb.scrollTop = top;
+  if (fresh && !REDUCED) layer.querySelector(".sheet")?.classList.add("enter");
+}
+
+function saveDraft() {
+  const form = document.querySelector('[data-form="trip"]');
+  readDraft(form);
+  const d = ui.draft;
+  if (!d.name.trim()) {
+    ui.draftError = "Give the trip a name first.";
+    renderLayer();
+    const el = document.getElementById("ed-name");
+    el?.focus();
+    el?.scrollIntoView({ block: "center", behavior: REDUCED ? "auto" : "smooth" });
+    return;
+  }
+  const clean = sanitizeTrip(d);
+  const items = { ...state.items };
+  clean.timeline.forEach((it) => {
+    if (items[it.id] && "cost" in items[it.id]) {
+      const { cost, ...rest } = items[it.id];
+      items[it.id] = rest;
+    }
+  });
+  const isNew = ui.draftNew;
+  const trips = isNew ? [...state.trips, clean] : state.trips.map((t) => (t.id === clean.id ? clean : t));
+  closeEditor();
+  set({ trips, items, ...(isNew ? { viewing: clean.id } : {}) });
+  toast(isNew ? `${clean.name} added. It's at the end of the row.` : `${clean.name} saved. Every total updated.`, isNew ? "plus" : "check");
+  if (isNew) {
+    const row = document.getElementById("trip-row");
+    const card = document.getElementById(`trip-${clean.id}`);
+    if (row && card && row.scrollTo) row.scrollTo({ left: card.offsetLeft - row.offsetLeft, behavior: REDUCED ? "auto" : "smooth" });
+    card?.scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
+  }
+}
+
+function deleteDraftTrip() {
+  const id = ui.draft.id;
+  const name = ui.draft.name || "Trip";
+  if (state.trips.length < 2) return;
+  const gone = state.trips.find((t) => t.id === id);
+  const trips = state.trips.filter((t) => t.id !== id);
+  const items = { ...state.items };
+  (gone ? gone.timeline : []).forEach((it) => delete items[it.id]);
+  const keep = (v) => (v === id ? null : v);
+  closeEditor();
+  set({
+    trips,
+    items,
+    votes: { Randy: keep(state.votes.Randy), Riley: keep(state.votes.Riley) },
+    locked: keep(state.locked),
+    viewing: state.viewing === id ? trips[0].id : state.viewing
+  });
+  toast(`${name} deleted`, "trash");
+}
+
+/* ------------------------------------------------------------------ */
+/* Photos                                                              */
+/* ------------------------------------------------------------------ */
+
+function loadPhoto(file, who) {
+  if (!file || !/^image\//.test(file.type)) {
+    toast("That file isn't a photo. Try a JPG or PNG.", "watch");
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const size = 360;
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2.6, side, side, 0, 0, size, size);
+    URL.revokeObjectURL(url);
+    const data = canvas.toDataURL("image/jpeg", 0.86);
+    set({ photos: { ...state.photos, [who]: data } });
+    toast(`${who}'s photo is in`, "camera");
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    toast("Couldn't open that photo. Try another one.", "watch");
+  };
+  img.src = url;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1025,6 +1498,7 @@ function render() {
   view.innerHTML = VIEWS[ui.tab](budgets);
   ui.enter = false;
   renderFoot();
+  renderLayer();
 
   const newRow = document.getElementById("trip-row");
   if (newRow) {
@@ -1110,7 +1584,8 @@ async function copyText(text) {
 /* ------------------------------------------------------------------ */
 
 function encodePlan() {
-  const { me, todoFilter, ...plan } = state;
+  const { me, todoFilter, photos, trips, ...rest } = state;
+  const plan = JSON.stringify(trips) === DEFAULT_TRIPS_JSON ? rest : { ...rest, trips };
   const bytes = new TextEncoder().encode(JSON.stringify(plan));
   let bin = "";
   bytes.forEach((b) => (bin += String.fromCharCode(b)));
@@ -1128,7 +1603,7 @@ function readPlanFromLink() {
   const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/);
   if (!m) return false;
   try {
-    const keep = { me: state.me, todoFilter: state.todoFilter };
+    const keep = { me: state.me, todoFilter: state.todoFilter, photos: state.photos };
     state = { ...mergeState(defaultState(), decodePlan(m[1])), ...keep };
     save();
     setTimeout(() => toast("Loaded the latest plan from the link"), 300);
@@ -1215,6 +1690,7 @@ document.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-action]");
   if (!btn || btn.disabled) return;
   const { action, id, who, value } = btn.dataset;
+  if (action === "trip-open") ui.lastTrip = id;
 
   switch (action) {
     case "go":
@@ -1231,7 +1707,7 @@ document.addEventListener("click", async (e) => {
       const votes = { ...state.votes, [who]: already ? null : id };
       set({ votes });
       if (!already && votes.Randy && votes.Randy === votes.Riley && !state.locked) {
-        toast(`It's a match on ${TRIP_LOOK[id].short}. Lock it in when you're ready.`, "heart");
+        toast(`It's a match on ${short(trip(id))}. Lock it in when you're ready.`, "heart");
       }
       break;
     }
@@ -1299,7 +1775,17 @@ document.addEventListener("click", async (e) => {
       const nowDone = !activeTasks().find((t) => t.id === id)?.done;
       set({ done: { ...state.done, [id]: nowDone } });
       const tasks = activeTasks();
-      if (nowDone) toast(tasks.every((t) => t.done) ? "Every to-do is done. Happy birthday, you two." : "Done. It moved to the Done list.");
+      if (nowDone) {
+        const st = STAGES.find((g) => g.id === stageOf(tasks.find((t) => t.id === id) || { id }));
+        const left = tasks.filter((t) => !t.done && stageOf(t) === (st && st.id)).length;
+        toast(
+          tasks.every((t) => t.done)
+            ? "Every to-do is done. Happy birthday, you two."
+            : left === 0 && st
+              ? `"${st.title}" is all done`
+              : "Ticked off"
+        );
+      }
       break;
     }
     case "task-del": {
@@ -1311,6 +1797,57 @@ document.addEventListener("click", async (e) => {
     case "share":
       sharePlan();
       break;
+    case "trip-open":
+      openEditor(id);
+      break;
+    case "trip-new":
+      openEditor(null);
+      break;
+    case "trip-close":
+      closeEditor();
+      document.querySelector(`[data-action="trip-open"][data-id="${ui.lastTrip}"]`)?.focus({ preventScroll: true });
+      break;
+    case "trip-save":
+      saveDraft();
+      break;
+    case "trip-del-ask":
+      readDraft(document.querySelector('[data-form="trip"]'));
+      ui.confirmDelete = true;
+      renderLayer();
+      document.querySelector(".ed-danger [data-action='trip-del-cancel']")?.focus();
+      break;
+    case "trip-del-cancel":
+      readDraft(document.querySelector('[data-form="trip"]'));
+      ui.confirmDelete = false;
+      renderLayer();
+      break;
+    case "trip-del-do":
+      deleteDraftTrip();
+      break;
+    case "plan-add": {
+      readDraft(document.querySelector('[data-form="trip"]'));
+      const d = ui.draft;
+      const n = d.timeline.length;
+      d.timeline.push({ id: `${d.id}-p${Date.now().toString(36)}`, day: "Dec 27 (BDAY)", timeSlot: "Evening", title: "", category: "food_drink", estimatedTotalCost: 0, splitBy: "all_guests" });
+      renderLayer();
+      const el = document.getElementById(`p-title-${n}`);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center", behavior: REDUCED ? "auto" : "smooth" });
+      break;
+    }
+    case "plan-del": {
+      readDraft(document.querySelector('[data-form="trip"]'));
+      ui.draft.timeline.splice(Number(btn.dataset.n), 1);
+      renderLayer();
+      break;
+    }
+    case "photo-del": {
+      const photos = { ...state.photos };
+      delete photos[who];
+      set({ photos });
+      toast(`${who}'s photo removed`, "x");
+      break;
+    }
     case "reset-ask":
       ui.confirmReset = true;
       render();
@@ -1353,14 +1890,63 @@ document.addEventListener("submit", (e) => {
     const title = String(data.get("title") || "").trim().slice(0, 140);
     if (!title) return;
     const owner = ["Randy", "Riley", "Both"].includes(data.get("owner")) ? data.get("owner") : "Both";
-    set({ custom: [...state.custom, { id: `custom-${Date.now()}`, title, owner }] });
+    const stage = STAGES.some((g) => g.id === data.get("stage")) ? data.get("stage") : "book";
+    set({ custom: [...state.custom, { id: `custom-${Date.now()}`, title, owner, stage }] });
     document.getElementById("new-task")?.focus();
   }
 });
 
+document.addEventListener("input", (e) => {
+  const form = e.target.closest && e.target.closest('[data-form="trip"]');
+  if (!form) return;
+  readDraft(form);
+  if (e.target.type === "range") {
+    const out = document.getElementById(e.target.id === "ed-cozy" ? "o-cozy" : "o-novel");
+    if (out) out.textContent = e.target.value;
+  }
+  if (e.target.name === "name" && ui.draftError && e.target.value.trim()) {
+    ui.draftError = null;
+    e.target.removeAttribute("aria-invalid");
+    document.getElementById("ed-err")?.remove();
+  }
+});
+
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.photo) {
+    loadPhoto(t.files && t.files[0], t.dataset.photo);
+    t.value = "";
+    return;
+  }
+  const form = t.closest && t.closest('[data-form="trip"]');
+  if (!form) return;
+  readDraft(form);
+  if (t.name === "art") {
+    const pv = document.getElementById("ed-preview");
+    if (pv) pv.innerHTML = poster(t.value, "ed");
+  }
+  if (t.name === "accent") {
+    const sh = form.closest(".sheet");
+    if (sh) sh.className = sh.className.replace(/\ba-\w+/, `a-${t.value}`);
+  }
+});
+
+/* A soft light follows the finger or cursor across glass panels. */
+if (!REDUCED) {
+  document.addEventListener("pointermove", (e) => {
+    const el = e.target.closest && e.target.closest(".glass, .trip, .choice, .stat, .next");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  }, { passive: true });
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (ui.confirmReset) {
+    if (ui.draft) {
+      closeEditor();
+    } else if (ui.confirmReset) {
       ui.confirmReset = false;
       render();
     } else if (ui.editing) {

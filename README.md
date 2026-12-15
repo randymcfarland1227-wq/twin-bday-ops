@@ -26,3 +26,9 @@ Each section is its own tab (bottom bar on phones, pill bar on desktop). Links l
 python3 -m http.server 8080
 node --test tests/calculator.test.mjs
 ```
+
+## Editing on the page
+
+- **Photos:** tap either twin's circle on the Trip tab to add a photo. It's cropped square and saved on that phone only; it is never put in a share link.
+- **Trips:** tap a trip's name or its Edit button to change its name, poster, color, drive times, room prices, vibe and plans. "Add a trip" at the end of the row makes a new one, and the editor can delete a trip (at least one always stays). Edited trips travel in the share link.
+- **To-dos:** grouped into four steps (Pick the trip, Invite the crew, Book it, Roll out), each with a target date. Your own to-dos pick a step when you add them.
