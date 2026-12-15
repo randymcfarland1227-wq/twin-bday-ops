@@ -3,11 +3,11 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215j";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215j";
-import * as M from "./model.js?v=20261215j";
-import * as Song from "./song.js?v=20261215j";
-import * as Shared from "./shared.js?v=20261215j";
+import { icon, mark } from "./icons.js?v=20261215k";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215k";
+import * as M from "./model.js?v=20261215k";
+import * as Song from "./song.js?v=20261215k";
+import * as Shared from "./shared.js?v=20261215k";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -22,6 +22,8 @@ const BIRTHDAY_AT = Date.parse("2026-12-27T00:00:00-05:00");
 const TWIN_PHOTO = { Randy: "assets/twins/randy.jpg", Riley: "assets/twins/riley.jpg" };
 const REEL_DEFAULT = Array.from({ length: 13 }, (_, i) => ({ id: `r${String(i + 1).padStart(2, "0")}`, src: `assets/reel/${String(i + 1).padStart(2, "0")}.jpg` }));
 const SHARED_KEYS = ["song", "photos", "people", "reel"];
+/* The rest of the plan, saved as JSON text so any key or list shape is safe. */
+const PLAN_KEYS = ["trips", "locked", "votes", "settings", "items", "done", "custom"];
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const TABS = [
@@ -304,6 +306,9 @@ function pushShared(before, patch) {
     for (const h of state.reel.hidden) if (!before.reel.hidden.includes(h)) jobs.push(Shared.put(`reel/hidden/${h}`, true));
     for (const h of before.reel.hidden) if (!state.reel.hidden.includes(h)) jobs.push(Shared.put(`reel/hidden/${h}`, null));
   }
+  for (const k of PLAN_KEYS) {
+    if (k in patch && JSON.stringify(before[k]) !== JSON.stringify(state[k])) jobs.push(Shared.put(`state/${k}`, JSON.stringify(state[k])));
+  }
   Promise.all(jobs).catch(syncFailed);
 }
 
@@ -333,6 +338,22 @@ async function pullShared() {
     for (const h of state.reel.hidden) seed.push(Shared.put(`reel/hidden/${h}`, true));
   }
   if ("photos" in next && !remote.photos) delete next.photos;
+  const rs = remote.state && typeof remote.state === "object" ? remote.state : {};
+  const incoming = {};
+  for (const k of PLAN_KEYS) {
+    if (typeof rs[k] === "string") {
+      try {
+        incoming[k] = JSON.parse(rs[k]);
+      } catch {
+        /* skip a broken entry */
+      }
+    } else seed.push(Shared.put(`state/${k}`, JSON.stringify(state[k])));
+  }
+  if (Object.keys(incoming).length) {
+    const merged = mergeState(defaultState(), { ...state, ...incoming });
+    for (const k of Object.keys(incoming)) next[k] = merged[k];
+    if (merged.viewing !== state.viewing) next.viewing = merged.viewing;
+  }
   Promise.all(seed).catch(syncFailed);
   const changed = Object.keys(next).filter((k) => JSON.stringify(next[k]) !== JSON.stringify(state[k]));
   if (!changed.length) return;
@@ -786,7 +807,7 @@ function viewCrew() {
   }).join("");
   return `${band("crew", sub)}
     <div class="crew-grid">${groups}</div>
-    <p class="fine center">Tap anyone to set their name, photo, ride and answer. Everyone who opens this page sees the same crew and photos.</p>`;
+    <p class="fine center">Tap anyone to set their name, photo, ride and answer. Everyone who opens this page sees the same plan.</p>`;
 }
 
 /* ------------------------------------------------------------------ */
