@@ -3,10 +3,11 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215g";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215g";
-import * as M from "./model.js?v=20261215g";
-import * as Song from "./song.js?v=20261215g";
+import { icon, mark } from "./icons.js?v=20261215h";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215h";
+import * as M from "./model.js?v=20261215h";
+import * as Song from "./song.js?v=20261215h";
+import * as Shared from "./shared.js?v=20261215h";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -16,6 +17,11 @@ const KEY = "twin-bday:v3";
 const OLD_KEY = "twin-bday:v2";
 const TWINS = ["Randy", "Riley"];
 const BIRTHDAY = new Date(2026, 11, 27);
+/* Midnight Eastern on Dec 27, the moment they turn 26. */
+const BIRTHDAY_AT = Date.parse("2026-12-27T00:00:00-05:00");
+const TWIN_PHOTO = { Randy: "assets/twins/randy.jpg", Riley: "assets/twins/riley.jpg" };
+const REEL_DEFAULT = Array.from({ length: 13 }, (_, i) => ({ id: `r${String(i + 1).padStart(2, "0")}`, src: `assets/reel/${String(i + 1).padStart(2, "0")}.jpg` }));
+const SHARED_KEYS = ["song", "photos", "people", "reel"];
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const TABS = [
@@ -143,8 +149,23 @@ function defaultState() {
     done: {},
     custom: [],
     song: null,
+    reel: { added: [], hidden: [] },
     filter: "all"
   };
+}
+
+function cleanReel(r) {
+  const out = { added: [], hidden: [] };
+  if (!r || typeof r !== "object") return out;
+  const added = Array.isArray(r.added) ? r.added : r.added && typeof r.added === "object" ? Object.values(r.added) : [];
+  out.added = added
+    .filter((x) => x && typeof x.id === "string" && typeof x.src === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(x.src) && x.src.length < 400000)
+    .map((x) => ({ id: str(x.id, 40), src: x.src, at: Number(x.at) || 0 }))
+    .sort((a, b) => a.at - b.at)
+    .slice(0, 24);
+  const hidden = Array.isArray(r.hidden) ? r.hidden : r.hidden && typeof r.hidden === "object" ? Object.keys(r.hidden).filter((k) => r.hidden[k]) : [];
+  out.hidden = hidden.filter((h) => typeof h === "string").slice(0, 40);
+  return out;
 }
 
 function cleanSong(s) {
@@ -200,6 +221,7 @@ function mergeState(base, saved) {
         stage: M.STAGES.some((g) => g.id === t.stage) ? t.stage : "book"
       })),
     song: cleanSong(saved.song),
+    reel: cleanReel(saved.reel),
     filter: ["all", "Randy", "Riley"].includes(saved.filter) ? saved.filter : "all"
   };
 }
@@ -248,9 +270,78 @@ function save() {
 }
 
 function set(patch) {
+  const before = state;
   state = { ...state, ...patch };
   save();
   render();
+  if (Shared.enabled()) pushShared(before, patch);
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared: the song, photos, crew and reel match on every device       */
+/* ------------------------------------------------------------------ */
+
+let syncNote = false;
+function syncFailed() {
+  if (syncNote) return;
+  syncNote = true;
+  toast("Couldn't reach the shared copy. Changes stay on this device for now.", "watch");
+}
+
+function pushShared(before, patch) {
+  const jobs = [];
+  if ("song" in patch && JSON.stringify(before.song) !== JSON.stringify(state.song)) jobs.push(Shared.put("song", state.song));
+  if ("people" in patch && JSON.stringify(before.people) !== JSON.stringify(state.people)) jobs.push(Shared.put("people", state.people));
+  if ("photos" in patch) {
+    const keys = new Set([...Object.keys(before.photos), ...Object.keys(state.photos)]);
+    for (const k of keys) if (before.photos[k] !== state.photos[k]) jobs.push(Shared.put(`photos/${k}`, state.photos[k] || null));
+  }
+  if ("reel" in patch) {
+    const was = new Map(before.reel.added.map((x) => [x.id, x]));
+    const now = new Map(state.reel.added.map((x) => [x.id, x]));
+    for (const [id, x] of now) if (!was.has(id)) jobs.push(Shared.put(`reel/added/${id}`, x));
+    for (const id of was.keys()) if (!now.has(id)) jobs.push(Shared.put(`reel/added/${id}`, null));
+    for (const h of state.reel.hidden) if (!before.reel.hidden.includes(h)) jobs.push(Shared.put(`reel/hidden/${h}`, true));
+    for (const h of before.reel.hidden) if (!state.reel.hidden.includes(h)) jobs.push(Shared.put(`reel/hidden/${h}`, null));
+  }
+  Promise.all(jobs).catch(syncFailed);
+}
+
+/** Take what everyone else saved. If the shared copy is new, start it from this device. */
+async function pullShared() {
+  let remote;
+  try {
+    remote = await Shared.pull();
+  } catch {
+    syncFailed();
+    return;
+  }
+  const seed = [];
+  const next = {};
+  if ("song" in remote) next.song = cleanSong(remote.song);
+  else if (state.song) seed.push(Shared.put("song", state.song));
+  if (Array.isArray(remote.people)) {
+    const people = remote.people.map(sanitizePerson).filter(Boolean).slice(0, 40);
+    if (people.length) next.people = people;
+  } else seed.push(Shared.put("people", state.people));
+  const ids = new Set([...TWINS, ...(next.people || state.people).map((x) => x.id)]);
+  if (remote.photos && typeof remote.photos === "object") next.photos = cleanPhotos(remote.photos, ids);
+  else for (const [k, v] of Object.entries(state.photos)) seed.push(Shared.put(`photos/${k}`, v));
+  if (remote.reel) next.reel = cleanReel(remote.reel);
+  else {
+    for (const x of state.reel.added) seed.push(Shared.put(`reel/added/${x.id}`, x));
+    for (const h of state.reel.hidden) seed.push(Shared.put(`reel/hidden/${h}`, true));
+  }
+  if ("photos" in next && !remote.photos) delete next.photos;
+  Promise.all(seed).catch(syncFailed);
+  const changed = Object.keys(next).filter((k) => JSON.stringify(next[k]) !== JSON.stringify(state[k]));
+  if (!changed.length) return;
+  const songChanged = changed.includes("song");
+  state = { ...state, ...next };
+  save();
+  if (songChanged) Song.prepare(state.song && state.song.url);
+  render();
+  if (ui.sheet && ui.sheet.type === "reel") renderLayer();
 }
 const setSettings = (patch) => set({ settings: { ...state.settings, ...patch } });
 
@@ -295,6 +386,85 @@ function daysToGo() {
   return Math.round((BIRTHDAY - today) / 86400000);
 }
 
+function countParts(now = Date.now()) {
+  const left = Math.max(0, BIRTHDAY_AT - now);
+  const sec = Math.floor(left / 1000);
+  return { left, d: Math.floor(sec / 86400), h: Math.floor((sec % 86400) / 3600), m: Math.floor((sec % 3600) / 60), s: sec % 60 };
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+/** Days, hours, minutes and seconds to midnight on Dec 27. */
+function countdown(cls = "") {
+  const c = countParts();
+  if (!c.left) {
+    const after = Date.now() - BIRTHDAY_AT > 86400000;
+    return `<div class="cd cd-done ${cls}"><span>${after ? "Hope it was a great one" : "Happy birthday, you two"}</span></div>`;
+  }
+  const unit = (k, v, label) => `<span class="cd-u"><b data-cd="${k}">${pad2(v)}</b><small>${label}</small></span>`;
+  return `<div class="cd ${cls}" role="timer" aria-label="Time until Dec 27">
+    ${unit("d", c.d, "days")}<i aria-hidden="true">:</i>${unit("h", c.h, "hrs")}<i aria-hidden="true">:</i>${unit("m", c.m, "min")}<i aria-hidden="true">:</i>${unit("s", c.s, "sec")}
+  </div>`;
+}
+
+let lastLeft = null;
+function tick() {
+  const c = countParts();
+  if (!c.left && lastLeft) {
+    lastLeft = 0;
+    render();
+    return;
+  }
+  lastLeft = c.left;
+  for (const el of document.querySelectorAll("[data-cd]")) {
+    const v = pad2(c[el.dataset.cd]);
+    if (el.textContent !== v) el.textContent = v;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Photo reel: two columns rolling opposite ways                       */
+/* ------------------------------------------------------------------ */
+
+function reelPhotos() {
+  const hidden = new Set(state.reel.hidden);
+  return [...REEL_DEFAULT.filter((x) => !hidden.has(x.id)), ...state.reel.added];
+}
+
+function reelColumn(list, dir) {
+  if (!list.length) return "";
+  const imgs = list.map((x) => `<img src="${x.src}" alt="" loading="lazy" decoding="async" />`).join("");
+  const secs = Math.max(24, list.length * 7);
+  return `<div class="reel-col reel-${dir}"><div class="reel-track" style="--dur:${secs}s">${imgs}${imgs}</div></div>`;
+}
+
+function reelColumns() {
+  const all = reelPhotos();
+  const left = all.filter((_, i) => i % 2 === 0);
+  const right = all.filter((_, i) => i % 2 === 1);
+  return { left: reelColumn(left, "down"), right: reelColumn(right.length ? right : left, "up") };
+}
+
+/** Phones and tablets: the reel sits on the Trip tab. */
+function reelCard() {
+  const { left, right } = reelColumns();
+  return `<section class="card reel-card" aria-label="Photos of Randy and Riley">
+    <div class="reel-pair">${left}${right}</div>
+    <button type="button" class="reel-edit" data-action="reel-open">${icon("camera", "xs")}Photos</button>
+  </section>`;
+}
+
+/** Wide screens: the reel fills the side margins. */
+function renderRails() {
+  const el = document.getElementById("rails");
+  if (!el) return;
+  const sig = JSON.stringify(reelPhotos().map((x) => x.id));
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  const { left, right } = reelColumns();
+  el.innerHTML = `<div class="rail rail-l">${left}</div><div class="rail rail-r">${right}</div>`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Little builders                                                     */
 /* ------------------------------------------------------------------ */
@@ -326,8 +496,8 @@ const personById = (id) => state.people.find((p) => p.id === id);
 
 /** A round photo, or initials on a colored disc. */
 function avatar(key, cls = "") {
-  const src = state.photos[key];
   const isTwin = TWINS.includes(key);
+  const src = state.photos[key] || (isTwin ? TWIN_PHOTO[key] : "");
   const p = isTwin ? null : personById(key);
   const name = isTwin ? key : p && p.name;
   const tone = isTwin ? (key === "Randy" ? "t-randy" : "t-riley") : `t-${(p && p.ride) || "own"}`;
@@ -400,6 +570,7 @@ function renderTop() {
             <button type="button" class="icon-btn" data-action="song-open" aria-label="Change the song">${icon("music")}</button>`
           : `<button type="button" class="pill-btn" data-action="song-open">${icon("music", "xs")}<span class="pill-txt">Add a song</span></button>`
       }
+      <button type="button" class="icon-btn" data-action="reel-open" aria-label="Photo reel">${icon("camera")}</button>
       <button type="button" class="icon-btn accent" data-action="share" aria-label="Share the plan">${icon("share")}</button>
     </div>`;
 }
@@ -430,6 +601,7 @@ function hero() {
       </div>
       <h1 class="hero-names"><span>Randy</span> <em>&amp;</em> <span>Riley</span></h1>
       <p class="hero-sub">Turning 26 · Sun, Dec 27 · <b>${when}</b></p>
+      ${countdown("cd-hero")}
     </div>
   </section>`;
 }
@@ -552,6 +724,7 @@ function viewTrip() {
       ? `You both picked ${esc(short(trip(h[0])))}`
       : "Tap one, heart it, lock it";
   return `${hero()}
+    ${reelCard()}
     ${secHead("Pick the trip", status)}
     <div class="trip-rail" id="trip-row">
       ${state.trips.map(tripCard).join("")}
@@ -613,7 +786,7 @@ function viewCrew() {
   }).join("");
   return `${band("crew", sub)}
     <div class="crew-grid">${groups}</div>
-    <p class="fine center">Tap anyone to set their name, photo, ride and answer. Photos stay on this phone.</p>`;
+    <p class="fine center">Tap anyone to set their name, photo, ride and answer. Everyone who opens this page sees the same crew and photos.</p>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1121,13 +1294,39 @@ function songSheet() {
   );
 }
 
+function reelSheet() {
+  const hidden = new Set(state.reel.hidden);
+  const tile = (x, isDefault) => {
+    const off = isDefault && hidden.has(x.id);
+    return `<li class="rs-tile ${off ? "off" : ""}">
+      <img src="${x.src}" alt="" loading="lazy" />
+      ${
+        off
+          ? `<button type="button" class="rs-btn" data-action="reel-show" data-id="${esc(x.id)}" aria-label="Put this photo back">${icon("plus", "xs")}</button>`
+          : `<button type="button" class="rs-btn" data-action="reel-remove" data-id="${esc(x.id)}" aria-label="Take this photo out">${icon("x", "xs")}</button>`
+      }
+    </li>`;
+  };
+  const body = `<div class="sheet-body">
+    <p class="lead">These roll down the sides of the page. Anyone who opens it can add or take out photos, and everyone sees the change.</p>
+    <ul class="rs-grid">
+      ${REEL_DEFAULT.map((x) => tile(x, true)).join("")}
+      ${state.reel.added.map((x) => tile(x, false)).join("")}
+      <li class="rs-tile rs-add">
+        <label>${icon("plus")}<span>Add photos</span><input type="file" accept="image/*" multiple data-reel="1" class="sr" aria-label="Add photos to the reel" /></label>
+      </li>
+    </ul>
+  </div>`;
+  return sheetShell("Photo reel", body, `<button type="button" class="btn btn-primary" data-action="sheet-close">Done</button>`);
+}
+
 function renderLayer() {
   const layer = document.getElementById("layer");
   const prevBody = layer.querySelector(".sheet-body");
   const top = prevBody ? prevBody.scrollTop : 0;
   const fresh = !layer.querySelector(".sheet") && ui.sheet;
   const sh = ui.sheet;
-  layer.innerHTML = !sh ? "" : sh.type === "trip" ? tripSheet() : sh.type === "person" ? personSheet() : songSheet();
+  layer.innerHTML = !sh ? "" : sh.type === "trip" ? tripSheet() : sh.type === "person" ? personSheet() : sh.type === "reel" ? reelSheet() : songSheet();
   document.body.classList.toggle("no-scroll", !!sh);
   const nb = layer.querySelector(".sheet-body");
   if (nb) nb.scrollTop = top;
@@ -1175,6 +1374,7 @@ function renderSplash() {
       <span class="splash-kicker">You're invited</span>
       <span class="hero-names"><span>Randy</span> <em>&amp;</em> <span>Riley</span></span>
       <span class="splash-sub">Turning 26 · Dec 26 to 28</span>
+      ${countdown("cd-splash")}
       <button type="button" class="splash-btn" data-action="enter">${icon("play", "xs")}Tap to open</button>
       <span class="splash-song">${icon("music", "xs")}${esc(state.song.title || "With music")}</span>
     </div>
@@ -1218,6 +1418,7 @@ function render() {
     if (el) el.focus({ preventScroll: true });
   }
   renderSplash();
+  renderRails();
 }
 
 let toastTimer = null;
@@ -1282,6 +1483,48 @@ function loadPhoto(file, key) {
     toast("Couldn't open that photo. Try another.", "watch");
   };
   img.src = url;
+}
+
+function loadReelPhotos(files) {
+  const list = [...(files || [])].filter((f) => /^image\//.test(f.type)).slice(0, 12);
+  if (!list.length) {
+    toast("That isn't a photo. Try a JPG or PNG.", "watch");
+    return;
+  }
+  let added = 0;
+  const done = [];
+  list.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    done.push(
+      new Promise((res) => {
+        img.onload = () => {
+          const max = 560;
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.naturalWidth * k);
+          canvas.height = Math.round(img.naturalHeight * k);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          res({ id: uid("p"), src: canvas.toDataURL("image/jpeg", 0.74), at: Date.now() + added++ });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          res(null);
+        };
+        img.src = url;
+      })
+    );
+  });
+  Promise.all(done).then((items) => {
+    const ok = items.filter(Boolean);
+    if (!ok.length) return toast("Couldn't open those photos. Try others.", "watch");
+    const room = 24 - state.reel.added.length;
+    if (room <= 0) return toast("The reel is full. Take a photo out first.", "watch");
+    set({ reel: { ...state.reel, added: [...state.reel.added, ...ok.slice(0, room)] } });
+    if (ui.sheet) renderLayer();
+    toast(ok.length === 1 ? "Photo added to the reel" : `${Math.min(ok.length, room)} photos added to the reel`, "camera");
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -1491,6 +1734,27 @@ document.addEventListener("click", async (e) => {
       toast("Song saved. It plays when the page opens.", "music");
       break;
     }
+    case "reel-open":
+      openSheet({ type: "reel" });
+      break;
+    case "reel-remove": {
+      const isDefault = REEL_DEFAULT.some((x) => x.id === id);
+      if (reelPhotos().length <= 2) {
+        toast("Keep at least two photos in the reel.", "watch");
+        break;
+      }
+      set({
+        reel: isDefault
+          ? { ...state.reel, hidden: [...new Set([...state.reel.hidden, id])] }
+          : { ...state.reel, added: state.reel.added.filter((x) => x.id !== id) }
+      });
+      renderLayer();
+      break;
+    }
+    case "reel-show":
+      set({ reel: { ...state.reel, hidden: state.reel.hidden.filter((h) => h !== id) } });
+      renderLayer();
+      break;
     case "song-remove":
       closeSheet();
       Song.prepare(null);
@@ -1614,6 +1878,11 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("change", (e) => {
   const el = e.target;
+  if (el.dataset && el.dataset.reel) {
+    loadReelPhotos(el.files);
+    el.value = "";
+    return;
+  }
   if (el.dataset && el.dataset.photo) {
     if (ui.sheet && ui.sheet.type === "person") readPersonForm();
     loadPhoto(el.files && el.files[0], el.dataset.photo);
@@ -1658,3 +1927,8 @@ ui.tab = tabFromHash();
 if (state.song) Song.prepare(state.song.url);
 render();
 document.documentElement.classList.add("ready");
+setInterval(tick, 1000);
+if (Shared.enabled()) {
+  pullShared();
+  Shared.listen(pullShared);
+}
