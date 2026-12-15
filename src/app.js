@@ -2,13 +2,13 @@
  * Randy & Riley turn 26: the birthday planner.
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
-import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215v";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215v";
-import * as M from "./model.js?v=20261215v";
-import * as Song from "./song.js?v=20261215v";
-import * as Shared from "./shared.js?v=20261215v";
-import * as Intro from "./intro.js?v=20261215v";
+import { INITIAL_DATA, ROUND5 } from "./data.js?v=20261215w";
+import { icon, mark } from "./icons.js?v=20261215w";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215w";
+import * as M from "./model.js?v=20261215w";
+import * as Song from "./song.js?v=20261215w";
+import * as Shared from "./shared.js?v=20261215w";
+import * as Intro from "./intro.js?v=20261215w";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -39,7 +39,9 @@ const TAB_ALIAS = { trips: "trip", details: "crew", todo: "todos" };
 const TRIP_LOOK = {
   "richmond-hilton": { short: "Richmond", art: "city", accent: "pink", stay: "hilton" },
   "cville-hybrid": { short: "C'ville", art: "cabin", accent: "mint", stay: "cabin" },
-  "raleigh-full-send": { short: "Raleigh", art: "sun", accent: "amber", stay: "hilton" }
+  "raleigh-full-send": { short: "Raleigh", art: "sun", accent: "amber", stay: "hilton" },
+  "charlotte-big-scene": { short: "Charlotte", art: "city", accent: "violet", stay: "cabin" },
+  "newhope-river-town": { short: "New Hope", art: "cabin", accent: "pink", stay: "cabin" }
 };
 const ACCENTS = [
   { id: "pink", label: "Pink" },
@@ -311,6 +313,32 @@ function pushShared(before, patch) {
     if (k in patch && JSON.stringify(before[k]) !== JSON.stringify(state[k])) jobs.push(Shared.put(`state/${k}`, JSON.stringify(state[k])));
   }
   Promise.all(jobs).catch(syncFailed);
+}
+
+/** Once per shared plan: add the round five trips (Charlotte, New Hope) and refresh Richmond if nobody edited it. */
+async function migrateRound5() {
+  if (!Shared.enabled()) return;
+  let remote;
+  try {
+    remote = await Shared.pull();
+  } catch {
+    return;
+  }
+  if (remote.migrations && remote.migrations.r5) return;
+  try {
+    await Shared.put("migrations/r5", true);
+  } catch {
+    return;
+  }
+  const trips = state.trips.slice();
+  const i = trips.findIndex((t) => t.id === "richmond-hilton");
+  const oldRichmond = JSON.stringify(defaultTrips().find((t) => t.id === "richmond-hilton"));
+  if (i >= 0 && JSON.stringify(trips[i]) === oldRichmond) trips[i] = sanitizeTrip({ ...ROUND5.richmond, look: TRIP_LOOK["richmond-hilton"] }, i);
+  for (const key of ["charlotte", "newhope"]) {
+    const t = ROUND5[key];
+    if (!trips.some((x) => x.id === t.id) && trips.length < 8) trips.push(sanitizeTrip({ ...JSON.parse(JSON.stringify(t)), look: TRIP_LOOK[t.id] }, trips.length));
+  }
+  if (JSON.stringify(trips) !== JSON.stringify(state.trips)) set({ trips });
 }
 
 /** Take what everyone else saved. If the shared copy is new, start it from this device. */
@@ -2010,6 +2038,6 @@ render();
 document.documentElement.classList.add("ready");
 setInterval(tick, 1000);
 if (Shared.enabled()) {
-  pullShared();
+  pullShared().then(migrateRound5);
   Shared.listen(pullShared);
 }
