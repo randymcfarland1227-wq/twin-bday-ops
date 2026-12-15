@@ -1151,7 +1151,7 @@ body.has-intro { overflow: hidden; }
 .ix-amb i { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--w); border-radius: 50%; background: #fff4fa; box-shadow: 0 0 8px 2px rgba(255, 138, 196, .7); opacity: 0; animation: ix-twinkle var(--d) ease-in-out var(--o) infinite; }
 @keyframes ix-twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .9; transform: scale(1.2); } }
 
-.ix-horizon { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58%; z-index: -1; opacity: .9; animation: ix-rise 2.2s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 30px rgba(255, 95, 168, .45)); }
+.ix-horizon { position: absolute; left: 50%; bottom: 0; width: max(100%, 760px); height: auto; translate: -50% 0; z-index: -1; opacity: .9; animation: ix-rise 2.2s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 30px rgba(255, 95, 168, .45)); }
 @keyframes ix-rise { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: .9; } }
 
 .ix-fw { position: relative; display: inline-flex; animation: ix-frame-in .7s cubic-bezier(.2, .9, .2, 1.2) both; }

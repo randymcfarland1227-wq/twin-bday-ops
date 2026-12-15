@@ -44,7 +44,7 @@ function stickers(list = []) {
 }
 
 /* Synthwave sun and grid for the cold open. */
-const HORIZON = `<svg class="ix-horizon" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+const HORIZON = `<svg class="ix-horizon" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <defs><linearGradient id="ixsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ff7f73"/><stop offset="1" stop-color="#ff3d9a"/></linearGradient></defs>
   <circle cx="200" cy="128" r="78" fill="url(#ixsun)"/>
   <g fill="#07040f"><rect x="100" y="112" width="200" height="3"/><rect x="100" y="122" width="200" height="5"/><rect x="100" y="133" width="200" height="7"/></g>
@@ -159,7 +159,7 @@ function countUp(el) {
   const t0 = performance.now();
   const dur = 1500;
   const tick = (t) => {
-    const k = Math.min(1, (t - t0) / dur);
+    const k = Math.max(0, Math.min(1, (t - t0) / dur));
     const v = Math.round(to * (1 - Math.pow(1 - k, 3)));
     n.textContent = `${String(Math.floor(v / 60)).padStart(2, "0")}:${String(v % 60).padStart(2, "0")}`;
     if (k < 1 && n.isConnected) requestAnimationFrame(tick);
