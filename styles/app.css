@@ -1044,33 +1044,37 @@ body.has-intro { overflow: hidden; }
 .ix-scene.on { opacity: 1; transform: none; }
 
 .ix-kicker { font: 700 11.5px/1 var(--text); letter-spacing: 0.32em; text-transform: uppercase; color: var(--pink-2); margin: 0 0 14px; text-shadow: 0 0 12px rgba(255, 95, 168, 0.8); }
-.ix-type { font: 800 clamp(34px, 10vw, 76px)/0.98 var(--display); letter-spacing: -0.03em; margin: 0;
-  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 26px rgba(255, 95, 168, 0.55);
+.ix-type { font: 800 clamp(34px, 10vw, 76px)/0.98 var(--display); letter-spacing: -0.03em; margin: 0; color: #fff4fa;
+  text-shadow: 0 3px 0 #b0257a, 0 0 18px rgba(255, 95, 168, 0.85), 0 0 48px rgba(255, 95, 168, 0.45);
   clip-path: inset(0 100% 0 0); animation: ix-wipe 0.9s 0.15s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
-@keyframes ix-wipe { to { clip-path: inset(0 0 0 0); } }
-.ix-big { font: 800 clamp(30px, 9vw, 64px)/0.98 var(--display); letter-spacing: -0.03em; margin: 0; text-transform: uppercase;
-  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 3px 0 rgba(120, 20, 80, 0.75), 0 0 22px rgba(255, 95, 168, 0.55);
+@keyframes ix-wipe { to { clip-path: inset(-20% -10% -20% -10%); } }
+.ix-big { font: 800 clamp(28px, 8.4vw, 60px)/1 var(--display); letter-spacing: -0.02em; margin: 0; text-transform: uppercase; color: #fff4fa;
+  text-shadow: 0 3px 0 #b0257a, 0 0 16px rgba(255, 95, 168, 0.8), 0 0 40px rgba(255, 95, 168, 0.4);
   animation: ix-slam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-@keyframes ix-slam { from { transform: scale(1.6) skewX(-8deg); opacity: 0; letter-spacing: 0.1em; } to { transform: none; opacity: 1; } }
-.ix-small { margin: 12px 0 0; font-size: clamp(14px, 3.8vw, 18px); font-weight: 600; color: rgba(255, 255, 255, 0.88); max-width: 30ch; animation: ix-up 0.5s 0.35s both; }
+@keyframes ix-slam { from { transform: scale(1.6) skewX(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.ix-small { margin: 10px auto 0; font-size: clamp(14px, 3.8vw, 18px); font-weight: 600; color: rgba(255, 255, 255, 0.9); max-width: 30ch; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); animation: ix-up 0.5s 0.35s both; }
 @keyframes ix-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-.ix-photo-scene { justify-content: flex-end; padding-bottom: 64px; }
-.ix-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: saturate(1.15) contrast(1.05); }
+/* Photo scenes: blurred copy fills the screen, the full photo sits framed on top */
+.ix-photo-scene { gap: 18px; padding: 56px 18px 40px; }
+.ix-bg { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; z-index: 0; filter: blur(26px) saturate(1.5) brightness(0.45); }
 .ix-photo-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; background:
-  linear-gradient(0deg, rgba(7, 4, 15, 0.92) 0%, rgba(7, 4, 15, 0.25) 50%, rgba(7, 4, 15, 0.5) 100%),
-  linear-gradient(135deg, rgba(255, 95, 168, 0.28), transparent 50%, rgba(92, 220, 255, 0.22)); }
-.ix-photo-scene::after { content: ""; position: absolute; inset: 14px; z-index: 2; pointer-events: none; border-radius: 18px;
-  box-shadow: inset 0 0 0 1px rgba(255, 170, 215, 0.45), inset 0 0 40px -10px rgba(255, 95, 168, 0.7); }
-.ix-left .ix-cap-line { align-self: flex-start; text-align: left; }
-.ix-right .ix-cap-line { align-self: flex-end; text-align: right; }
-.ix-cap-line { position: relative; z-index: 3; }
+  linear-gradient(0deg, rgba(7, 4, 15, 0.85) 0%, transparent 45%),
+  linear-gradient(135deg, rgba(255, 95, 168, 0.3), transparent 55%, rgba(92, 220, 255, 0.25)); }
+.ix-frame { position: relative; z-index: 2; margin: 0; max-width: min(100%, 760px); border-radius: 16px; overflow: hidden; line-height: 0;
+  box-shadow: 0 0 0 1.5px rgba(255, 190, 225, 0.9), 0 0 26px -2px rgba(255, 95, 168, 0.9), 0 0 70px -14px rgba(92, 220, 255, 0.8), 0 24px 50px -20px #000;
+  animation: ix-frame-in 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.ix-left .ix-frame { transform-origin: left center; --tilt: -2.5deg; }
+.ix-right .ix-frame { transform-origin: right center; --tilt: 2.5deg; }
+@keyframes ix-frame-in { from { opacity: 0; transform: scale(0.86) rotate(var(--tilt, 0deg)); } to { opacity: 1; transform: rotate(calc(var(--tilt, 0deg) * 0.4)); } }
+.ix-photo { display: block; width: auto; max-width: 100%; height: auto; max-height: 56vh; filter: saturate(1.1) contrast(1.04); }
+.ix-cap-line { position: relative; z-index: 3; text-align: center; }
 .kb-in { animation: kb-in 3s ease-out both; }
 .kb-left { animation: kb-left 3s ease-out both; }
 .kb-up { animation: kb-up 3s ease-out both; }
-@keyframes kb-in { from { transform: scale(1.22); } to { transform: scale(1.04); } }
-@keyframes kb-left { from { transform: scale(1.18) translateX(5%); } to { transform: scale(1.12) translateX(-3%); } }
-@keyframes kb-up { from { transform: scale(1.18) translateY(5%); } to { transform: scale(1.1) translateY(-3%); } }
+@keyframes kb-in { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes kb-left { from { transform: scale(1.1) translateX(3%); } to { transform: scale(1.04) translateX(-1%); } }
+@keyframes kb-up { from { transform: scale(1.1) translateY(3%); } to { transform: scale(1.04) translateY(-1%); } }
 
 /* Hero select */
 .ix-heroes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; width: min(100%, 640px); }
@@ -1102,9 +1106,8 @@ body.has-intro { overflow: hidden; }
 @keyframes ix-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .ix-title > :not(.ix-burst) { position: relative; z-index: 1; }
 .ix-logo { margin: 0; display: flex; flex-direction: column; align-items: center; font: 800 clamp(44px, 14vw, 112px)/0.9 var(--display); letter-spacing: -0.04em; text-transform: uppercase; }
-.ix-logo span { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: 0 4px 0 rgba(120, 20, 80, 0.8), 0 0 30px rgba(255, 95, 168, 0.7); animation: ix-slam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
-.ix-logo span:last-child { animation-delay: 0.25s; }
+.ix-logo span { color: #fff4fa; text-shadow: 0 4px 0 #b0257a, 0 0 20px rgba(255, 95, 168, 0.9), 0 0 60px rgba(255, 95, 168, 0.5); animation: ix-slam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.ix-logo span:last-child { animation-delay: 0.25s; color: #f2fbff; text-shadow: 0 4px 0 #1f6f9a, 0 0 20px rgba(92, 220, 255, 0.9), 0 0 60px rgba(92, 220, 255, 0.45); }
 .ix-logo em { font: 700 clamp(22px, 6vw, 40px)/1.1 var(--display); font-style: italic; color: var(--amber); text-shadow: 0 0 16px rgba(255, 195, 94, 0.9); animation: ix-up 0.4s 0.15s both; }
 .ix-level { margin: 16px 0 0; padding: 7px 14px; border-radius: 999px; font: 800 12px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: #1c0716;
   background: var(--hot); box-shadow: 0 0 22px -2px rgba(255, 127, 115, 0.9); animation: ix-up 0.45s 0.5s both; }

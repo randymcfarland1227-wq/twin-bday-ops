@@ -22,7 +22,8 @@ const CAPRICORN = `<svg class="ix-cap" viewBox="0 0 200 120" aria-hidden="true">
  * Photos come from the reel folder by file name, so the trailer works on any device.
  */
 function scenes(o) {
-  const img = (f, cls = "") => `<img class="ix-photo ${cls}" src="${BASE}${f}" alt="" />`;
+  const img = (f, cls = "") =>
+    `<img class="ix-bg" src="${BASE}${f}" alt="" /><figure class="ix-frame"><img class="ix-photo ${cls}" src="${BASE}${f}" alt="" /></figure>`;
   const where = o.where || "Location: still being voted on";
   return [
     { ms: 2300, cls: "ix-cold", html: `<p class="ix-kicker">Previously, in the Mid-Atlantic</p><h2 class="ix-type">December&nbsp;27,<br/>2000</h2>` },
