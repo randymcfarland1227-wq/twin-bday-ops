@@ -1039,32 +1039,32 @@ body.has-intro { overflow: hidden; }
 .ix-flash.go { animation: ix-flash 0.42s ease-out; }
 @keyframes ix-flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
 .ix-stage { position: absolute; inset: 0; z-index: 2; }
-.ix-scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 22px;
+.ix-scene { position: absolute; inset: 0; z-index: 1; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 22px;
   opacity: 0; transform: scale(1.04); transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .ix-scene.on { opacity: 1; transform: none; }
 
 .ix-kicker { font: 700 11.5px/1 var(--text); letter-spacing: 0.32em; text-transform: uppercase; color: var(--pink-2); margin: 0 0 14px; text-shadow: 0 0 12px rgba(255, 95, 168, 0.8); }
 .ix-type { font: 800 clamp(34px, 10vw, 76px)/0.98 var(--display); letter-spacing: -0.03em; margin: 0;
-  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(255, 95, 168, 0.6));
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 26px rgba(255, 95, 168, 0.55);
   clip-path: inset(0 100% 0 0); animation: ix-wipe 0.9s 0.15s cubic-bezier(0.7, 0, 0.2, 1) forwards; }
 @keyframes ix-wipe { to { clip-path: inset(0 0 0 0); } }
 .ix-big { font: 800 clamp(30px, 9vw, 64px)/0.98 var(--display); letter-spacing: -0.03em; margin: 0; text-transform: uppercase;
-  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(120, 20, 80, 0.7)) drop-shadow(0 0 18px rgba(255, 95, 168, 0.55));
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 3px 0 rgba(120, 20, 80, 0.75), 0 0 22px rgba(255, 95, 168, 0.55);
   animation: ix-slam 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes ix-slam { from { transform: scale(1.6) skewX(-8deg); opacity: 0; letter-spacing: 0.1em; } to { transform: none; opacity: 1; } }
 .ix-small { margin: 12px 0 0; font-size: clamp(14px, 3.8vw, 18px); font-weight: 600; color: rgba(255, 255, 255, 0.88); max-width: 30ch; animation: ix-up 0.5s 0.35s both; }
 @keyframes ix-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 .ix-photo-scene { justify-content: flex-end; padding-bottom: 64px; }
-.ix-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; filter: saturate(1.15) contrast(1.05); }
-.ix-photo-scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+.ix-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: saturate(1.15) contrast(1.05); }
+.ix-photo-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; background:
   linear-gradient(0deg, rgba(7, 4, 15, 0.92) 0%, rgba(7, 4, 15, 0.25) 50%, rgba(7, 4, 15, 0.5) 100%),
   linear-gradient(135deg, rgba(255, 95, 168, 0.28), transparent 50%, rgba(92, 220, 255, 0.22)); }
-.ix-photo-scene::after { content: ""; position: absolute; inset: 14px; z-index: 0; pointer-events: none; border-radius: 18px;
+.ix-photo-scene::after { content: ""; position: absolute; inset: 14px; z-index: 2; pointer-events: none; border-radius: 18px;
   box-shadow: inset 0 0 0 1px rgba(255, 170, 215, 0.45), inset 0 0 40px -10px rgba(255, 95, 168, 0.7); }
 .ix-left .ix-cap-line { align-self: flex-start; text-align: left; }
 .ix-right .ix-cap-line { align-self: flex-end; text-align: right; }
-.ix-cap-line { position: relative; z-index: 1; }
+.ix-cap-line { position: relative; z-index: 3; }
 .kb-in { animation: kb-in 3s ease-out both; }
 .kb-left { animation: kb-left 3s ease-out both; }
 .kb-up { animation: kb-up 3s ease-out both; }
@@ -1096,13 +1096,14 @@ body.has-intro { overflow: hidden; }
 @keyframes ix-drawline { to { stroke-dashoffset: 0; } }
 
 /* Title card */
-.ix-title .ix-burst { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); z-index: -1; opacity: 0.55;
+.ix-title .ix-burst { position: absolute; left: 50%; top: 50%; width: 160vmax; height: 160vmax; transform: translate(-50%, -50%); z-index: 0; opacity: 0.55;
   background: repeating-conic-gradient(from 0deg, rgba(255, 95, 168, 0.22) 0 6deg, transparent 6deg 18deg); animation: ix-spin 30s linear infinite;
   -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); mask-image: radial-gradient(circle, #000 0, transparent 55%); }
 @keyframes ix-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.ix-title > :not(.ix-burst) { position: relative; z-index: 1; }
 .ix-logo { margin: 0; display: flex; flex-direction: column; align-items: center; font: 800 clamp(44px, 14vw, 112px)/0.9 var(--display); letter-spacing: -0.04em; text-transform: uppercase; }
 .ix-logo span { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 0 rgba(120, 20, 80, 0.75)) drop-shadow(0 0 26px rgba(255, 95, 168, 0.7)); animation: ix-slam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  text-shadow: 0 4px 0 rgba(120, 20, 80, 0.8), 0 0 30px rgba(255, 95, 168, 0.7); animation: ix-slam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .ix-logo span:last-child { animation-delay: 0.25s; }
 .ix-logo em { font: 700 clamp(22px, 6vw, 40px)/1.1 var(--display); font-style: italic; color: var(--amber); text-shadow: 0 0 16px rgba(255, 195, 94, 0.9); animation: ix-up 0.4s 0.15s both; }
 .ix-level { margin: 16px 0 0; padding: 7px 14px; border-radius: 999px; font: 800 12px/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: #1c0716;

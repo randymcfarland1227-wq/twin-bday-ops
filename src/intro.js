@@ -27,9 +27,9 @@ function scenes(o) {
   return [
     { ms: 2300, cls: "ix-cold", html: `<p class="ix-kicker">Previously, in the Mid-Atlantic</p><h2 class="ix-type">December&nbsp;27,<br/>2000</h2>` },
     { ms: 2600, cls: "ix-photo-scene", html: `${img("08.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">Two heroes<br/>were born</h2><p class="ix-small">Same day. Same parents. Wildly different vibes.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene ix-left", html: `${img("06.jpg", "kb-left")}<div class="ix-cap-line"><h2 class="ix-big">They trained</h2><p class="ix-small">Stance: unbeatable. Shorts: questionable.</p></div>` },
+    { ms: 2200, cls: "ix-photo-scene ix-left", html: `${img("06.jpg", "kb-up")}<div class="ix-cap-line"><h2 class="ix-big">They trained</h2><p class="ix-small">Stance: unbeatable. Shorts: questionable.</p></div>` },
     { ms: 2200, cls: "ix-photo-scene", html: `${img("01.jpg", "kb-up")}<div class="ix-cap-line"><h2 class="ix-big">They dominated<br/>picture day</h2><p class="ix-small">Mostly.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene ix-right", html: `${img("12.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">They survived<br/>the school bus</h2><p class="ix-small">Backpacks heavier than they were.</p></div>` },
+    { ms: 2200, cls: "ix-photo-scene ix-right", html: `${img("04.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">They survived<br/>the school bus</h2><p class="ix-small">Backpacks heavier than they were.</p></div>` },
     {
       ms: 3600,
       cls: "ix-select",
