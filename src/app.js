@@ -3,12 +3,12 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215p";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215p";
-import * as M from "./model.js?v=20261215p";
-import * as Song from "./song.js?v=20261215p";
-import * as Shared from "./shared.js?v=20261215p";
-import * as Intro from "./intro.js?v=20261215p";
+import { icon, mark } from "./icons.js?v=20261215q";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215q";
+import * as M from "./model.js?v=20261215q";
+import * as Song from "./song.js?v=20261215q";
+import * as Shared from "./shared.js?v=20261215q";
+import * as Intro from "./intro.js?v=20261215q";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -21,7 +21,7 @@ const BIRTHDAY = new Date(2026, 11, 27);
 /* Midnight Eastern on Dec 27, the moment they turn 26. */
 const BIRTHDAY_AT = Date.parse("2026-12-27T00:00:00-05:00");
 const TWIN_PHOTO = { Randy: "assets/twins/randy.jpg", Riley: "assets/twins/riley.jpg" };
-const REEL_DEFAULT = Array.from({ length: 13 }, (_, i) => ({ id: `r${String(i + 1).padStart(2, "0")}`, src: `assets/reel/${String(i + 1).padStart(2, "0")}.jpg` }));
+const REEL_DEFAULT = Array.from({ length: 24 }, (_, i) => ({ id: `r${String(i + 1).padStart(2, "0")}`, src: `assets/reel/${String(i + 1).padStart(2, "0")}.jpg` }));
 const SHARED_KEYS = ["song", "photos", "people", "reel"];
 /* The rest of the plan, saved as JSON text so any key or list shape is safe. */
 const PLAN_KEYS = ["trips", "locked", "votes", "settings", "items", "done", "custom"];

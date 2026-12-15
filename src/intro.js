@@ -4,6 +4,7 @@
  */
 
 const BASE = "assets/reel/";
+const CLIPS = "assets/clips/";
 
 /* Capricorn, drawn as its constellation so it reads as art, not an emoji. */
 const CAPRICORN = `<svg class="ix-cap" viewBox="0 0 200 120" aria-hidden="true">
@@ -24,13 +25,20 @@ const CAPRICORN = `<svg class="ix-cap" viewBox="0 0 200 120" aria-hidden="true">
 function scenes(o) {
   const img = (f, cls = "") =>
     `<img class="ix-bg" src="${BASE}${f}" alt="" /><figure class="ix-frame"><img class="ix-photo ${cls}" src="${BASE}${f}" alt="" /></figure>`;
+  /* A video moment: the clip itself is dropped into the frame when the scene opens. */
+  const clip = (name, ar, badge = "Play of the game") =>
+    `<img class="ix-bg" src="${CLIPS}${name}.jpg" alt="" /><figure class="ix-frame ix-clipframe" data-clip="${name}" style="aspect-ratio:${ar}"><span class="ix-potg">${badge}</span></figure>`;
+  const cap = (big, small) => `<div class="ix-cap-line"><h2 class="ix-big">${big}</h2><p class="ix-small">${small}</p></div>`;
+  const flurry = (files) =>
+    `<div class="ix-flurry">${files.map((f, i) => `<img src="${BASE}${f}" alt="" style="--i:${i}" />`).join("")}</div>`;
   const where = o.where || "Location: still being voted on";
   return [
     { ms: 2300, cls: "ix-cold", html: `<p class="ix-kicker">Previously, in the Mid-Atlantic</p><h2 class="ix-type">December&nbsp;27,<br/>2000</h2>` },
-    { ms: 2600, cls: "ix-photo-scene", html: `${img("08.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">Two heroes<br/>were born</h2><p class="ix-small">Same day. Same parents. Wildly different vibes.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene ix-left", html: `${img("06.jpg", "kb-up")}<div class="ix-cap-line"><h2 class="ix-big">They trained</h2><p class="ix-small">Stance: unbeatable. Shorts: questionable.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene", html: `${img("01.jpg", "kb-up")}<div class="ix-cap-line"><h2 class="ix-big">They dominated<br/>picture day</h2><p class="ix-small">Mostly.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene ix-right", html: `${img("04.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">They survived<br/>the school bus</h2><p class="ix-small">Backpacks heavier than they were.</p></div>` },
+    { ms: 2500, cls: "ix-photo-scene", html: `${img("08.jpg", "kb-in")}${cap("Two heroes<br/>were born", "Same day. Same parents. Wildly different vibes.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-left", html: `${img("06.jpg", "kb-up")}${cap("They trained", "Stance: unbeatable. Shorts: questionable.")}` },
+    { ms: 2100, cls: "ix-photo-scene", html: `${img("01.jpg", "kb-up")}${cap("They dominated<br/>picture day", "Mostly.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-right", html: `${img("14.jpg", "kb-in")}${cap("They learned<br/>to share", "The plate was negotiable.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-left", html: `${img("04.jpg", "kb-in")}${cap("They survived<br/>the school bus", "Backpacks heavier than they were.")}` },
     {
       ms: 3600,
       cls: "ix-select",
@@ -42,9 +50,19 @@ function scenes(o) {
       </div>`
     },
     { ms: 3000, cls: "ix-zodiac", html: `${CAPRICORN}<h2 class="ix-big">Both Capricorns</h2><p class="ix-small">Stubborn &times;2. Ambitious &times;2.<br/>Will make a spreadsheet about your feelings.</p>` },
-    { ms: 2200, cls: "ix-photo-scene ix-left", html: `${img("11.jpg", "kb-left")}<div class="ix-cap-line"><h2 class="ix-big">Every December</h2><p class="ix-small">They pick the tree. The tree does not get a vote.</p></div>` },
-    { ms: 2200, cls: "ix-photo-scene", html: `${img("10.jpg", "kb-in")}<div class="ix-cap-line"><h2 class="ix-big">The loot got bigger</h2><p class="ix-small">Christmas and a birthday two days apart. Rookie numbers.</p></div>` },
-    { ms: 2400, cls: "ix-photo-scene ix-right", html: `${img("03.jpg", "kb-up")}<div class="ix-cap-line"><h2 class="ix-big">Now, one<br/>more quest</h2><p class="ix-small">${o.days > 1 ? `${o.days} days out.` : "It's basically here."} Party size: ${o.crew}.</p></div>` },
+    { ms: 3300, cls: "ix-flurry-scene", html: `${flurry(["15.jpg", "17.jpg", "21.jpg", "18.jpg", "22.jpg", "24.jpg"])}${cap("Then they<br/>grew up", "Allegedly.")}` },
+    { ms: 3200, cls: "ix-photo-scene ix-clip-scene", html: `${clip("dance", "364/720")}${cap("Signature move", "Zero cooldown.")}` },
+    { ms: 2200, cls: "ix-photo-scene ix-left", html: `${img("20.jpg", "kb-up")}${cap("Trust exercise:<br/>scissors", "Bold strategy. It worked out.")}` },
+    { ms: 2900, cls: "ix-photo-scene ix-clip-scene ix-right", html: `${clip("closeup", "406/720", "Patch notes")}${cap("Camera distance", "Reduced by 90%.")}` },
+    { ms: 2100, cls: "ix-photo-scene", html: `${img("16.jpg", "kb-in")}${cap("Passive ability", "Can nap literally anywhere.")}` },
+    { ms: 2900, cls: "ix-photo-scene ix-clip-scene ix-left", html: `${clip("radio", "406/720", "Now playing")}${cap("Road trip soundtrack", "Glee. Non-negotiable.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-right", html: `${img("19.jpg", "kb-up")}${cap("Party member<br/>acquired", "One (1) cat.")}` },
+    { ms: 2700, cls: "ix-photo-scene ix-clip-scene", html: `${clip("emote", "364/720", "Emote wheel")}${cap("Fully unlocked", "No notes.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-left", html: `${img("23.jpg", "kb-in")}${cap("When someone says", "&ldquo;Just one more round.&rdquo;")}` },
+    { ms: 3100, cls: "ix-photo-scene ix-clip-scene ix-right", html: `${clip("cheers", "406/720", "Co-op mode")}${cap("Always on", "Two players. One tab.")}` },
+    { ms: 2100, cls: "ix-photo-scene ix-left", html: `${img("11.jpg", "kb-left")}${cap("Every December", "They pick the tree. The tree does not get a vote.")}` },
+    { ms: 2100, cls: "ix-photo-scene", html: `${img("10.jpg", "kb-in")}${cap("The loot got bigger", "Christmas and a birthday two days apart. Rookie numbers.")}` },
+    { ms: 2400, cls: "ix-photo-scene ix-right", html: `${img("03.jpg", "kb-up")}${cap("Now, one<br/>more quest", `${o.days > 1 ? `${o.days} days out.` : "It's basically here."} Party size: ${o.crew}.`)}` },
     {
       ms: 5200,
       cls: "ix-title",
@@ -78,6 +96,27 @@ export function run(host, o) {
     </div>`;
     host.hidden = false;
     const root = host.querySelector(".ix");
+    /* Start loading every clip now, muted so phones let them play. */
+    const pool = {};
+    const names = [...new Set(list.flatMap((s) => [...s.html.matchAll(/data-clip="([^"]+)"/g)].map((m) => m[1])))];
+    const hold = document.createElement("div");
+    hold.className = "ix-pool";
+    for (const n of names) {
+      const v = document.createElement("video");
+      v.className = "ix-photo ix-clip";
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.setAttribute("muted", "");
+      v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true");
+      v.poster = `${CLIPS}${n}.jpg`;
+      v.src = `${CLIPS}${n}.mp4`;
+      hold.appendChild(v);
+      pool[n] = v;
+    }
+    root.appendChild(hold);
     const stage = root.querySelector(".ix-stage");
     const flash = root.querySelector(".ix-flash");
     requestAnimationFrame(() => root.classList.add("on"));
@@ -87,6 +126,7 @@ export function run(host, o) {
       stopped = true;
       clearTimeout(timer);
       root.classList.add("out");
+      Object.values(pool).forEach((v) => { try { v.pause(); } catch (_) {} });
       setTimeout(() => {
         host.innerHTML = "";
         host.hidden = true;
@@ -107,6 +147,14 @@ export function run(host, o) {
       el.innerHTML = s.html;
       const prev = stage.firstElementChild;
       stage.appendChild(el);
+      el.querySelectorAll("[data-clip]").forEach((f) => {
+        const v = pool[f.dataset.clip];
+        if (!v) return;
+        f.prepend(v);
+        try { v.currentTime = 0; } catch (_) { /* not loaded yet */ }
+        const p = v.play && v.play();
+        if (p && p.catch) p.catch(() => {});
+      });
       requestAnimationFrame(() => el.classList.add("on"));
       if (prev) setTimeout(() => prev.remove(), 380);
       if (i < list.length - 1) timer = setTimeout(next, s.ms);

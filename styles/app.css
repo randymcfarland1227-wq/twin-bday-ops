@@ -1126,3 +1126,22 @@ body.has-intro { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .ix *, .ix::before { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
 }
+
+/* Intro: video moments and the grown-up montage */
+.ix-pool { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.ix-clipframe { height: min(56vh, 520px); width: auto; max-width: 100%; background: #000; }
+.ix-clipframe .ix-clip { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.ix-potg { position: absolute; z-index: 2; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px 6px 9px; border-radius: 999px;
+  font: 800 10px/1 var(--text); letter-spacing: 0.18em; text-transform: uppercase; color: #fff;
+  background: linear-gradient(135deg, rgba(255, 95, 168, 0.92), rgba(255, 150, 90, 0.92)); box-shadow: 0 0 16px rgba(255, 95, 168, 0.75);
+  animation: ix-up 0.4s 0.25s both; line-height: 1; }
+.ix-potg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: ix-rec 1s steps(2) infinite; }
+@keyframes ix-rec { 50% { opacity: 0.2; } }
+.ix-flurry-scene { gap: 22px; padding: 56px 14px 40px; background: radial-gradient(120% 80% at 50% 30%, rgba(157, 130, 255, 0.28), transparent 60%); }
+.ix-flurry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 560px); }
+.ix-flurry img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px;
+  box-shadow: 0 0 0 1.5px rgba(255, 190, 225, 0.85), 0 0 22px -4px rgba(255, 95, 168, 0.85);
+  transform: rotate(calc((var(--i) - 2.5) * 1.6deg)); animation: ix-pop 0.42s calc(var(--i) * 0.16s) cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+@keyframes ix-pop { from { opacity: 0; transform: scale(0.5) rotate(-12deg); } }
+@media (min-width: 900px) { .ix-flurry { grid-template-columns: repeat(6, 1fr); width: min(100%, 1000px); } }
+@media (prefers-reduced-motion: reduce) { .ix-flurry img, .ix-potg, .ix-potg::before { animation: none; } }
