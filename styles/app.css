@@ -40,7 +40,7 @@
   --r-sm: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --top-h: 64px;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 -1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 60px -30px rgba(0, 0, 0, 0.85), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
@@ -617,7 +617,7 @@ small {
     radial-gradient(420px circle at var(--mx, 20%) var(--my, -10%), rgba(255, 255, 255, 0.09), transparent 45%),
     var(--noise);
   background-size: auto, 140px 140px;
-  opacity: 0.9;
+  opacity: 0.55;
   mix-blend-mode: soft-light;
   pointer-events: none;
 }
@@ -939,20 +939,17 @@ small {
     linear-gradient(160deg, #2a1060 0%, #4a1460 48%, #8a2a6a 100%);
 }
 .invite-art {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: -1;
-  width: 100%;
-  height: 72%;
-  opacity: 0.9;
+  display: block;
+  width: calc(100% + 32px);
+  height: 210px;
+  margin: -22px -16px -34px;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent);
+  mask-image: linear-gradient(180deg, #000 62%, transparent);
 }
 .invite-shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(10, 6, 30, 0.1) 0%, rgba(10, 6, 30, 0.15) 40%, rgba(10, 6, 30, 0.82) 82%);
+  display: none;
 }
-.invite > * {
+.invite-top {
   position: relative;
 }
 .sticker {
@@ -992,7 +989,7 @@ small {
   }
 }
 .invite-top {
-  padding-right: 84px;
+  padding-right: 0;
 }
 .invite-top .eyebrow-chip {
   margin-bottom: 14px;
@@ -1149,8 +1146,7 @@ small {
   justify-content: center;
   gap: 6px;
   margin: 10px 0 0;
-  font: 400 11.5px/1.3 var(--mono);
-  letter-spacing: 0.03em;
+  font: 400 12.5px/1.3 var(--body);
   color: var(--ink-3);
   text-align: center;
 }
@@ -3594,7 +3590,11 @@ textarea {
     align-items: start;
   }
   .invite-art {
-    height: 90%;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: calc(100% + 64px);
+    height: 280px;
+    margin: -34px -32px -40px;
   }
   .sticker {
     top: 24px;
@@ -3607,27 +3607,26 @@ textarea {
   }
   .invite-top {
     grid-column: 1;
-    grid-row: 1;
-    padding-right: 0;
+    grid-row: 2;
   }
   .hosts {
     grid-column: 2;
-    grid-row: 1 / 3;
-    margin-top: 96px;
+    grid-row: 2 / 4;
+    margin-top: 0;
     align-self: start;
   }
   .photo-hint {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 4;
   }
   .stat-row {
     grid-column: 1;
-    grid-row: 2;
-    margin-top: 26px;
+    grid-row: 3;
+    margin-top: 24px;
   }
   .whoami {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 4;
     margin-top: 14px;
   }
   .ava.xl {
