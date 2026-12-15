@@ -3,10 +3,10 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215f";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215f";
-import * as M from "./model.js?v=20261215f";
-import * as Song from "./song.js?v=20261215f";
+import { icon, mark } from "./icons.js?v=20261215g";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215g";
+import * as M from "./model.js?v=20261215g";
+import * as Song from "./song.js?v=20261215g";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -1194,7 +1194,18 @@ function render() {
   const view = document.getElementById("view");
   const a = document.activeElement;
   const key = a && a.dataset && a.dataset.action && view.contains(a) ? [a.dataset.action, a.dataset.id || "", a.dataset.value || "", a.dataset.who || ""].join("|") : null;
+  const oldRail = view.querySelector(".trip-rail");
+  const railX = oldRail ? oldRail.scrollLeft : null;
+  const entering = ui.enterAnim;
   view.innerHTML = VIEWS[ui.tab]();
+  const rail = view.querySelector(".trip-rail");
+  if (rail && rail.scrollWidth > rail.clientWidth) {
+    if (railX !== null && !entering) rail.scrollLeft = railX;
+    else {
+      const card = document.getElementById(`trip-${cur().id}`);
+      if (card) rail.scrollLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+    }
+  }
   if (ui.enterAnim && !REDUCED) {
     view.classList.remove("enter");
     void view.offsetWidth;

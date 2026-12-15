@@ -846,3 +846,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
   .bg-grid { height: 26vh; }
   .split, .crew-grid, .days { gap: 14px; }
 }
+.trip-rail .facts { grid-template-columns: repeat(2, 1fr); }
+.trip-rail .vibe { grid-template-columns: 1fr 30% 22px; }
+@media (min-width: 900px) {
+  .trip-rail { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .trip-rail > .trip-add { grid-column: 1 / -1; min-height: 60px; flex-direction: row; gap: 12px; padding: 10px; }
+  .trip-rail > .trip-add .trip-add-ico { width: 36px; height: 36px; }
+  .trip-rail > .trip-add small::before { content: "· "; }
+}
