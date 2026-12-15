@@ -4,7 +4,7 @@
  * so every phone and computer that opens the page sees the same thing.
  * Leave DB empty and the page keeps these on each device instead.
  */
-export const DB = (typeof window !== "undefined" && window.__BDAY_DB) || "";
+export const DB = (typeof window !== "undefined" && window.__BDAY_DB) || "https://birthday-planner-eb9a3-default-rtdb.firebaseio.com";
 const ROOT = "plan";
 
 export const enabled = () => /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(DB);
