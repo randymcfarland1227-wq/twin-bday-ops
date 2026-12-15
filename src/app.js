@@ -3,10 +3,10 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215e";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215e";
-import * as M from "./model.js?v=20261215e";
-import * as Song from "./song.js?v=20261215e";
+import { icon, mark } from "./icons.js?v=20261215f";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215f";
+import * as M from "./model.js?v=20261215f";
+import * as Song from "./song.js?v=20261215f";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -462,15 +462,16 @@ function tripCard(t) {
   const locked = state.locked === t.id;
   const lockedOther = state.locked && !locked;
   const both = TWINS.every((w) => state.votes[w] === t.id);
-  return `<article class="card trip-card a-${t.look.accent}" id="trip-card">
-    <div class="tc-art">
+  const on = t.id === cur().id;
+  return `<article class="card trip-card a-${t.look.accent} ${on ? "on" : ""} ${locked ? "is-locked" : ""}" id="trip-${esc(t.id)}">
+    <div class="tc-art" data-action="view" data-id="${esc(t.id)}" role="button" tabindex="0" aria-label="Plan the weekend with ${esc(short(t))}" aria-pressed="${on}">
       ${poster(t.look.art, `card-${t.id}`)}
       <div class="tc-over">
         <span class="tc-city">${icon("pin", "xs")}${esc(t.city || "Somewhere fun")}</span>
         <h2 class="tc-name">${esc(t.name)}</h2>
       </div>
       <button type="button" class="glass-btn tc-edit" data-action="trip-edit" data-id="${esc(t.id)}">${icon("pencil", "xs")}Edit</button>
-      ${locked ? `<span class="tc-badge">${icon("lock", "xs")}Locked in</span>` : ""}
+      ${locked ? `<span class="tc-badge">${icon("lock", "xs")}Locked in</span>` : on ? `<span class="tc-badge tc-viewing">${icon("calendar", "xs")}Planning this one</span>` : ""}
     </div>
     <div class="tc-body">
       ${t.tagline ? `<p class="tc-tag">${esc(t.tagline)}</p>` : ""}
@@ -552,14 +553,11 @@ function viewTrip() {
       : "Tap one, heart it, lock it";
   return `${hero()}
     ${secHead("Pick the trip", status)}
-    <div class="tiles" id="trip-row">
-      ${state.trips.map(tripTile).join("")}
-      ${state.trips.length < 8 ? `<button type="button" class="tile tile-add" data-action="trip-new">${icon("plus")}<span>Add a trip</span></button>` : ""}
+    <div class="trip-rail" id="trip-row">
+      ${state.trips.map(tripCard).join("")}
+      ${state.trips.length < 8 ? `<button type="button" class="card trip-add" data-action="trip-new"><span class="trip-add-ico">${icon("plus")}</span><b>Add a trip</b><small>Another city or cabin</small></button>` : ""}
     </div>
-    <div class="split">
-      ${tripCard(t)}
-      <div class="split-side">${compareCard()}</div>
-    </div>`;
+    ${compareCard()}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1383,8 +1381,8 @@ document.addEventListener("click", async (e) => {
         toast("Unlocked so you can look around. Lock again when you're sure.", "unlock");
       } else if (state.viewing !== target) set({ viewing: target });
       if (ui.tab === "trip") {
-        const card = document.getElementById("trip-card");
-        if (card && card.getBoundingClientRect().top > innerHeight * 0.7) card.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+        const card = document.getElementById(`trip-${target}`);
+        if (card) card.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest", inline: "center" });
       }
       break;
     }
@@ -1631,6 +1629,11 @@ document.addEventListener("input", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && ui.sheet) closeSheet();
+  const rb = e.target.closest && e.target.closest('[role="button"][data-action]');
+  if (rb && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    rb.click();
+  }
 });
 
 Song.onChange(() => renderTop());

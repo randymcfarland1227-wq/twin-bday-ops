@@ -705,3 +705,144 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
   .band .invite-art { left: auto; width: auto; height: 100%; aspect-ratio: 1000 / 260; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
   .band::after { background: linear-gradient(90deg, rgba(10, 7, 22, 0.55) 0%, rgba(10, 7, 22, 0.15) 50%, transparent 70%); }
 }
+
+/* ======================================================================
+   Neon skin: full-bleed layout, living background, glowing glass panels
+   ====================================================================== */
+:root {
+  --pad: 6px;
+  --cpad: 14px;
+  --neon: linear-gradient(135deg, rgba(255, 95, 168, 0.95), rgba(157, 130, 255, 0.75) 45%, rgba(92, 220, 255, 0.85));
+  --neon-soft: linear-gradient(135deg, rgba(255, 95, 168, 0.55), rgba(157, 130, 255, 0.35) 45%, rgba(92, 220, 255, 0.5));
+  --panel: linear-gradient(180deg, rgba(38, 22, 78, 0.66), rgba(18, 10, 42, 0.74));
+  --glow: 0 0 0 1px rgba(255, 95, 168, 0.08), 0 0 18px -4px rgba(255, 95, 168, 0.45), 0 0 42px -14px rgba(92, 220, 255, 0.45), 0 18px 40px -22px rgba(0, 0, 0, 0.9);
+  --cyan: #5cdcff;
+}
+
+/* Full width: the page uses all the room it has */
+.view { max-width: none; padding-left: var(--pad); padding-right: var(--pad); }
+.topbar { padding-left: calc(var(--pad) + 4px); padding-right: calc(var(--pad) + 4px); background: rgba(14, 6, 34, 0.55); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, rgba(255, 95, 168, 0.6), rgba(92, 220, 255, 0.6), transparent) 1; }
+
+/* ---------- The background ---------- */
+.bg { background: linear-gradient(180deg, #120635 0%, #2a0b4f 42%, #4a0f5c 62%, #1a0632 78%, #0b0420 100%); }
+.bg-aurora { position: absolute; inset: -20%; filter: blur(70px); opacity: 0.85; }
+.bg-aurora i { position: absolute; border-radius: 50%; mix-blend-mode: screen; animation: drift 26s ease-in-out infinite alternate; }
+.bg-aurora i:nth-child(1) { width: 60vmax; height: 40vmax; left: -5%; top: 0%; background: radial-gradient(closest-side, rgba(255, 60, 172, 0.55), transparent); }
+.bg-aurora i:nth-child(2) { width: 55vmax; height: 38vmax; right: -10%; top: 10%; background: radial-gradient(closest-side, rgba(92, 120, 255, 0.5), transparent); animation-duration: 32s; animation-delay: -8s; }
+.bg-aurora i:nth-child(3) { width: 50vmax; height: 30vmax; left: 25%; top: 35%; background: radial-gradient(closest-side, rgba(70, 230, 255, 0.32), transparent); animation-duration: 38s; animation-delay: -16s; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6%, 4%) scale(1.12); } 100% { transform: translate(-5%, 7%) scale(0.95); } }
+.bg-stars { opacity: 0.8; animation: twinkle 5s ease-in-out infinite alternate; }
+.bg-stars-2 { background-size: 220px 220px; background-position: 60px 90px; opacity: 0.45; animation-delay: -2.5s; }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 0.9; } }
+.bg-sun { position: absolute; left: 50%; bottom: 22vh; width: min(70vw, 560px); aspect-ratio: 1; transform: translate(-50%, 50%); border-radius: 50%;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffb15c 30%, #ff6fa8 62%, #c13cff 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 48%, transparent 48% 52%, #000 52% 60%, transparent 60% 65%, #000 65% 72%, transparent 72% 78%, #000 78% 84%, transparent 84% 91%, #000 91%);
+  mask-image: linear-gradient(180deg, #000 0 48%, transparent 48% 52%, #000 52% 60%, transparent 60% 65%, #000 65% 72%, transparent 72% 78%, #000 78% 84%, transparent 84% 91%, #000 91%);
+  filter: drop-shadow(0 0 40px rgba(255, 111, 168, 0.8)); opacity: 0.55; }
+.bg-hills { position: absolute; left: 0; right: 0; bottom: 22vh; height: 12vh;
+  background: linear-gradient(180deg, #1b0738, #12052a);
+  clip-path: polygon(0 100%, 0 55%, 8% 35%, 16% 52%, 26% 20%, 36% 48%, 44% 30%, 52% 58%, 60% 26%, 70% 46%, 80% 14%, 90% 40%, 100% 28%, 100% 100%);
+  box-shadow: 0 -1px 0 rgba(255, 95, 168, 0.5); opacity: 0.95; }
+.bg-grid { height: 22vh; left: -50%; right: -50%; background:
+    linear-gradient(180deg, rgba(255, 70, 170, 0.18), transparent 30%),
+    repeating-linear-gradient(90deg, rgba(255, 95, 200, 0.75) 0 1.5px, transparent 1.5px 70px),
+    repeating-linear-gradient(0deg, rgba(255, 95, 200, 0.75) 0 1.5px, transparent 1.5px 36px), #0d0424;
+  transform: perspective(220px) rotateX(58deg); animation: grid-run 2.6s linear infinite;
+  -webkit-mask-image: linear-gradient(0deg, #000 30%, transparent 100%); mask-image: linear-gradient(0deg, #000 30%, transparent 100%);
+  filter: drop-shadow(0 0 6px rgba(255, 95, 200, 0.6)); }
+@keyframes grid-run { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, 0 36px; } }
+.bg-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+@media (prefers-reduced-motion: reduce) { .bg-aurora i, .bg-stars, .bg-grid { animation: none; } }
+
+/* ---------- Glowing glass panels ---------- */
+.card { border: 1px solid transparent; background: var(--panel) padding-box, var(--neon-soft) border-box; box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.10), transparent 28%), radial-gradient(120% 60% at 0% 0%, rgba(255, 95, 168, 0.10), transparent 60%); }
+.card > * { position: relative; }
+.card-h, .sec-h h2 { color: #ffd6ec; text-shadow: 0 0 10px rgba(255, 95, 168, 0.65); }
+.sec-h span { color: rgba(220, 235, 255, 0.7); }
+.sec-h { margin: 16px 4px 8px; }
+
+.hero, .band { border: 1px solid transparent; background-clip: padding-box; box-shadow: 0 0 0 1px rgba(255, 138, 196, 0.55), 0 0 26px -2px rgba(255, 95, 168, 0.6), 0 0 60px -10px rgba(92, 220, 255, 0.45); }
+.band-title, .hero-names span { filter: drop-shadow(0 0 12px rgba(255, 95, 168, 0.55)); }
+
+/* Selected things get a moving neon edge */
+@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.trip-card.on, .day.is-bday, .totals {
+  background: var(--panel) padding-box, conic-gradient(from var(--spin), #ff5fa8, #ffb15c, #5cdcff, #9d82ff, #ff5fa8) border-box;
+  animation: spin 6s linear infinite;
+  box-shadow: 0 0 22px -2px rgba(255, 95, 168, 0.7), 0 0 60px -12px rgba(92, 220, 255, 0.7), 0 18px 40px -22px rgba(0, 0, 0, 0.9); }
+@keyframes spin { to { --spin: 360deg; } }
+.totals { background: radial-gradient(120% 140% at 100% 0%, rgba(255, 177, 92, 0.22), transparent 55%) padding-box, var(--panel) padding-box, conic-gradient(from var(--spin), #ff5fa8, #ffb15c, #5cdcff, #9d82ff, #ff5fa8) border-box; }
+
+/* ---------- Trips side by side ---------- */
+.trip-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--pad) * -1); padding: 6px var(--pad) 16px; scrollbar-width: none; align-items: stretch; }
+.trip-rail::-webkit-scrollbar { display: none; }
+.trip-rail > .card { flex: 0 0 88%; scroll-snap-align: center; margin: 0; }
+.trip-card { display: flex; flex-direction: column; }
+.trip-card .tc-body { flex: 1; display: flex; flex-direction: column; }
+.trip-card .tc-actions { margin-top: auto; padding-top: 14px; }
+.tc-art { cursor: pointer; height: 140px; }
+.trip-card:not(.on) .tc-art .poster { filter: saturate(0.85) brightness(0.9); transition: filter 0.3s; }
+.trip-card:not(.on):hover .tc-art .poster { filter: none; }
+.tc-viewing { background: rgba(10, 6, 26, 0.72); color: #bff3ff; border: 1px solid rgba(92, 220, 255, 0.6); box-shadow: 0 0 12px rgba(92, 220, 255, 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.trip-card.is-locked .tc-badge { box-shadow: 0 0 14px rgba(255, 195, 94, 0.8); }
+.trip-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 260px; color: var(--ink-2); text-align: center;
+  background: rgba(20, 10, 44, 0.45) padding-box, repeating-linear-gradient(90deg, rgba(255, 95, 168, 0.7) 0 10px, transparent 10px 18px) border-box; }
+.trip-add .trip-add-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--hot); color: #1c0716; box-shadow: 0 0 24px rgba(255, 95, 168, 0.8); }
+.trip-add b { font: 700 16px/1.2 var(--display); color: var(--ink); }
+.trip-add small { font-size: 12.5px; color: var(--ink-3); }
+.trip-rail > .trip-add { flex-basis: 60%; }
+.compare { margin-top: 2px; }
+
+/* ---------- Brighter controls ---------- */
+.seg { background: rgba(8, 3, 22, 0.55); border-color: rgba(255, 255, 255, 0.12); }
+.seg-o.on { background: linear-gradient(180deg, rgba(255, 95, 168, 0.5), rgba(196, 60, 255, 0.32)); box-shadow: inset 0 0 0 1px rgba(255, 170, 215, 0.8), 0 0 16px -2px rgba(255, 95, 168, 0.9); text-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
+.btn-primary, .icon-btn.accent, .mini-btn.hot { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 0 22px -4px rgba(255, 95, 168, 0.95); }
+.btn-ghost, .heart, .pill-btn, .icon-btn, .mini-btn { border-color: rgba(157, 200, 255, 0.28); background: rgba(255, 255, 255, 0.06); }
+.btn-ghost:hover, .heart:hover, .pill-btn:hover, .icon-btn:hover { border-color: rgba(92, 220, 255, 0.7); box-shadow: 0 0 14px -2px rgba(92, 220, 255, 0.7); }
+.heart.h-randy.on { box-shadow: 0 0 16px -2px rgba(255, 95, 168, 0.9); }
+.heart.h-riley.on { box-shadow: 0 0 16px -2px rgba(79, 227, 193, 0.9); }
+.sw.on { box-shadow: 0 0 12px rgba(79, 227, 193, 0.85); }
+.tick.on { box-shadow: 0 0 10px rgba(79, 227, 193, 0.85); }
+.st-in { box-shadow: 0 0 10px rgba(79, 227, 193, 0.6); }
+.st-host { box-shadow: 0 0 10px rgba(255, 95, 168, 0.6); }
+.facts, .tot-row { border-color: rgba(157, 200, 255, 0.2); background: rgba(157, 200, 255, 0.16); }
+.facts > div, .tot { background: rgba(14, 7, 34, 0.82); }
+.facts dd.amt, .grand b { text-shadow: 0 0 12px rgba(255, 195, 94, 0.6); }
+.tot b { text-shadow: 0 0 12px currentColor; }
+.tot-main b { filter: drop-shadow(0 0 14px rgba(255, 95, 168, 0.6)); }
+.vibe-bar i { box-shadow: 0 0 10px currentColor; }
+.v-randy .vibe-bar i { color: rgba(255, 95, 168, 0.8); }
+.v-riley .vibe-bar i { color: rgba(92, 220, 255, 0.8); }
+.stage-h b { text-shadow: 0 0 10px rgba(255, 95, 168, 0.7); }
+.car-ico, .day-num { box-shadow: 0 0 14px -2px currentColor; }
+.is-bday .day-num { box-shadow: 0 0 18px rgba(255, 95, 168, 0.9); }
+.av { box-shadow: 0 0 0 2px rgba(14, 6, 34, 0.9), 0 0 12px -2px rgba(255, 95, 168, 0.5); }
+.t-riley { box-shadow: 0 0 0 2px rgba(14, 6, 34, 0.9), 0 0 12px -2px rgba(79, 227, 193, 0.6); }
+.add-row { border-color: rgba(255, 95, 168, 0.45); }
+.add-row:hover { box-shadow: 0 0 16px -4px rgba(255, 95, 168, 0.8); }
+
+/* Tab bar: glowing active tab */
+.tabbar { background: rgba(14, 6, 34, 0.72); border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, rgba(255, 95, 168, 0.7), rgba(92, 220, 255, 0.7), transparent) 1; }
+.tab.on { text-shadow: 0 0 10px rgba(255, 95, 168, 0.8); }
+.tab.on::before { box-shadow: 0 0 12px rgba(255, 95, 168, 1); height: 3px; width: 34px; margin-left: -17px; }
+
+@media (min-width: 600px) {
+  :root { --pad: 10px; }
+  .trip-rail > .card { flex-basis: 64%; }
+}
+@media (min-width: 900px) {
+  :root { --pad: 16px; }
+  .topbar { padding-left: 20px; padding-right: 20px; }
+  .tabbar { border-image: none; border: 1px solid rgba(255, 138, 196, 0.35); box-shadow: 0 0 22px -6px rgba(255, 95, 168, 0.6); background: rgba(14, 6, 34, 0.6); }
+  .tab.on { background: linear-gradient(180deg, rgba(255, 95, 168, 0.35), rgba(196, 60, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(255, 170, 215, 0.6), 0 0 14px -2px rgba(255, 95, 168, 0.8); }
+  .trip-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); overflow: visible; margin: 0; padding: 6px 0 14px; gap: 14px; }
+  .trip-rail > .trip-add { min-height: 0; }
+  .tc-art { height: 170px; }
+  .bg-sun { bottom: 26vh; width: min(46vw, 620px); }
+  .bg-hills { bottom: 26vh; }
+  .bg-grid { height: 26vh; }
+  .split, .crew-grid, .days { gap: 14px; }
+}
