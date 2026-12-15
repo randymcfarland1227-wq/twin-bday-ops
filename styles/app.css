@@ -1118,7 +1118,7 @@ body.has-intro { overflow: hidden; }
 @keyframes ix-pulse { 50% { box-shadow: 0 0 0 9px rgba(255, 95, 168, 0.05), 0 0 42px 2px rgba(255, 95, 168, 0.95); } }
 
 .ix-bar { position: absolute; z-index: 7; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 12px); height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
-.ix-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--hot); animation: ix-bar linear forwards; }
+.ix-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0) translateZ(0); background: var(--hot); will-change: transform; backface-visibility: hidden; }
 @keyframes ix-bar { to { transform: scaleX(1); } }
 .ix-skip { position: absolute; z-index: 7; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 24px); height: 32px; padding: 0 14px; border-radius: 999px; cursor: pointer;
   font: 700 11.5px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: #fff; background: rgba(14, 6, 34, 0.55); border: 1px solid rgba(255, 255, 255, 0.3);
@@ -1154,10 +1154,10 @@ body.has-intro { overflow: hidden; }
 .ix-horizon { position: absolute; left: 50%; bottom: 0; width: max(100%, 760px); height: auto; translate: -50% 0; z-index: -1; opacity: .9; animation: ix-rise 2.2s cubic-bezier(.2, .8, .2, 1) both; filter: drop-shadow(0 0 30px rgba(255, 95, 168, .45)); }
 @keyframes ix-rise { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: .9; } }
 
-.ix-fw { position: relative; display: inline-flex; animation: ix-frame-in .7s cubic-bezier(.2, .9, .2, 1.2) both; }
-@keyframes ix-frame-in { from { transform: scale(.86) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.ix-st { position: absolute; z-index: 3; width: 44px; height: 44px; transform: rotate(var(--tilt)) scale(0); animation: ix-sticker .55s cubic-bezier(.2, 1.4, .4, 1) var(--d) forwards, ix-bob 2.4s ease-in-out calc(var(--d) + .6s) infinite; }
-.ix-st svg { width: 100%; height: 100%; fill: currentColor; stroke: #07040f; stroke-width: 1.4; paint-order: stroke; filter: drop-shadow(0 0 8px currentColor); }
+.ix-fw { position: relative; display: inline-flex; animation: ix-frame-in .5s ease-out both; }
+@keyframes ix-frame-in { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.ix-st { position: absolute; z-index: 3; width: 40px; height: 40px; opacity: 0; transform: rotate(var(--tilt)) scale(.6) translateZ(0); backface-visibility: hidden; animation: ix-sticker .45s ease-out var(--d) forwards; }
+.ix-st svg { width: 100%; height: 100%; fill: currentColor; stroke: #07040f; stroke-width: 1.4; paint-order: stroke; }
 .ix-st.t-pink { color: #ff8ac4; } .ix-st.t-mint { color: #4fe3c1; } .ix-st.t-amber { color: #ffc65c; } .ix-st.t-cyan { color: #6fd6ff; }
 .ix-st.at-tl { top: -18px; left: -18px; } .ix-st.at-tr { top: -18px; right: -18px; }
 .ix-st.at-bl { bottom: -16px; left: -18px; } .ix-st.at-br { bottom: -16px; right: -18px; }
@@ -1166,7 +1166,7 @@ body.has-intro { overflow: hidden; }
 .ix-chip.t-amber { background: #ffc65c; color: #2a1700; } .ix-chip.t-cyan { background: #6fd6ff; color: #04202b; }
 .ix-chip { box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
 .ix-chip.at-tl, .ix-chip.at-tr { top: -14px; } .ix-chip.at-bl, .ix-chip.at-br { bottom: -12px; }
-@keyframes ix-sticker { to { transform: rotate(var(--tilt)) scale(1); } }
+@keyframes ix-sticker { to { opacity: 1; transform: rotate(var(--tilt)) scale(1) translateZ(0); } }
 @keyframes ix-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 
 .ix-speed { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, .07) 0 2deg, transparent 2deg 9deg); -webkit-mask: radial-gradient(circle at 50% 45%, transparent 22%, #000 70%); mask: radial-gradient(circle at 50% 45%, transparent 22%, #000 70%); animation: ix-spin 14s linear infinite; }

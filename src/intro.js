@@ -189,7 +189,7 @@ export function run(host, o) {
       <div class="ix-scan" aria-hidden="true"></div>
       <div class="ix-stage"></div>
       <div class="ix-flash" aria-hidden="true"></div>
-      <div class="ix-bar" aria-hidden="true"><i style="animation-duration:${total}ms"></i></div>
+      <div class="ix-bar" aria-hidden="true"><i></i></div>
       <button type="button" class="ix-skip" data-ix="done">Skip</button>
     </div>`;
     host.hidden = false;
@@ -219,7 +219,19 @@ export function run(host, o) {
     const flash = root.querySelector(".ix-flash");
     const bar = root.querySelector(".ix-bar i");
     let waiting = false;
-    const pause = (on) => { if (bar) bar.style.animationPlayState = on ? "paused" : "running"; };
+    /* The bar moves one scene at a time, so pausing never makes it jump. */
+    let done = 0;
+    const barTo = (ms, wait = false) => {
+      if (!bar) return;
+      const from = done / total;
+      done += ms;
+      bar.style.transition = "none";
+      bar.style.transform = `scaleX(${from}) translateZ(0)`;
+      void bar.offsetWidth;
+      if (wait) return;
+      bar.style.transition = `transform ${ms}ms linear`;
+      bar.style.transform = `scaleX(${Math.min(1, done / total)}) translateZ(0)`;
+    };
     requestAnimationFrame(() => root.classList.add("on"));
 
     const finish = () => {
@@ -259,10 +271,10 @@ export function run(host, o) {
       requestAnimationFrame(() => el.classList.add("on"));
       if (prev) setTimeout(() => prev.remove(), 380);
       if (s.onShow) s.onShow(el);
+      barTo(s.wait || s.ms, !!s.wait);
       if (s.wait) {
         waiting = true;
-        pause(true);
-        timer = setTimeout(() => { waiting = false; pause(false); next(); }, s.ms);
+        timer = setTimeout(() => { waiting = false; next(); }, s.ms);
       } else if (i < list.length - 1) timer = setTimeout(next, s.ms);
     };
     root.addEventListener("click", (e) => {
@@ -277,7 +289,10 @@ export function run(host, o) {
         scene.querySelectorAll("[data-pick]").forEach((b) => b.classList.toggle("picked", b === pick));
         const out = scene.querySelector(".ix-picked");
         if (out && who) out.innerHTML = `<b>${who.name} locked in</b><span>${who.line}</span>`;
-        pause(false);
+        if (bar) {
+          bar.style.transition = `transform ${list[i].wait}ms linear`;
+          bar.style.transform = `scaleX(${Math.min(1, done / total)}) translateZ(0)`;
+        }
         timer = setTimeout(next, list[i].wait || 1800);
       }
     });
