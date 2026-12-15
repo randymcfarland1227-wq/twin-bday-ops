@@ -93,7 +93,7 @@ function scenes(o) {
     { ms: 2100, cls: "ix-photo-scene ix-right", html: `${img("14.jpg", "kb-in", ["heart:pink:tr", "chip:Co-op:cyan:bl"])}${cap("They learned<br/>to share", "The plate was negotiable.")}` },
     { ms: 2100, cls: "ix-photo-scene ix-left", html: `${img("04.jpg", "kb-in", ["spark:cyan:tl", "chip:Quest done:amber:br"])}${cap("They survived<br/>the school bus", "Backpacks heavier than they were.")}` },
     {
-      ms: 9000,
+      ms: 25000,
       wait: 1900,
       cls: "ix-select",
       html: `<p class="ix-kicker">Choose your fighter</p>
