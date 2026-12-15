@@ -1,46 +1,36 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1d1630" />
-  <title>Randy &amp; Riley turn 26 · Birthday plan</title>
-  <meta name="description" content="Pick the trip, set who's coming, see what it costs, and tick off the to-dos for Randy & Riley's 26th." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,50..100&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles/app.css" />
-</head>
-<body>
-  <a class="skip-link" href="#trips">Skip to the trips</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Randy &amp; Riley · Birthday Weekend</title>
+    <meta name="description" content="Plan Randy and Riley's birthday weekend together: pick the trip, set the crew, see the costs, tick off the to-dos." />
+    <meta name="theme-color" content="#07061a" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5fa8'/%3E%3Cstop offset='.55' stop-color='%23ff8a63'/%3E%3Cstop offset='1' stop-color='%23ffc95a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='20' fill='url(%23g)'/%3E%3Cellipse cx='32' cy='32' rx='30' ry='9' fill='none' stroke='%234fe3c1' stroke-width='3' transform='rotate(-18 32 32)'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="styles/app.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <div class="stars"></div>
+      <div class="stars s2"></div>
+      <div class="horizon"></div>
+      <div class="grain"></div>
+    </div>
 
-  <header class="hero" id="top">
-    <div class="hero-sky" aria-hidden="true"></div>
-    <div class="hero-inner" id="hero"></div>
-  </header>
+    <header class="topbar" id="topbar"></header>
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections"></nav>
+    <main class="view wrap" id="view" role="tabpanel" tabindex="-1"></main>
+    <footer class="foot" id="foot"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <nav class="stepnav" aria-label="Sections">
-    <a href="#trips" data-nav="trips"><span class="ico" aria-hidden="true">🗺️</span><span>Trips</span></a>
-    <a href="#details" data-nav="details"><span class="ico" aria-hidden="true">🎛️</span><span>Details</span></a>
-    <a href="#weekend" data-nav="weekend"><span class="ico" aria-hidden="true">📅</span><span>Weekend</span></a>
-    <a href="#money" data-nav="money"><span class="ico" aria-hidden="true">💸</span><span>Money</span></a>
-    <a href="#todos" data-nav="todos"><span class="ico" aria-hidden="true">✅</span><span>To-dos</span></a>
-  </nav>
-
-  <main>
-    <section class="section" id="trips" aria-labelledby="trips-title"></section>
-    <section class="section" id="details" aria-labelledby="details-title"></section>
-    <section class="section" id="weekend" aria-labelledby="weekend-title"></section>
-    <section class="section" id="money" aria-labelledby="money-title"></section>
-    <section class="section" id="todos" aria-labelledby="todos-title"></section>
-  </main>
-
-  <footer class="footer" id="footer"></footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="confetti" id="confetti" aria-hidden="true"></div>
-
-  <script type="module" src="./src/app.js"></script>
-</body>
+    <noscript><p style="padding:24px;color:#fff">This planner needs JavaScript turned on.</p></noscript>
+    <script type="module" src="src/app.js"></script>
+  </body>
 </html>

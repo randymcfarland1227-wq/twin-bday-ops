@@ -1,20 +1,23 @@
-# Randy & Riley turn 26 🎂
+# Randy & Riley turn 26
 
 A birthday planner for **Sunday, December 27, 2026**, built so both twins can use it on a phone without any explaining.
 
 Live: https://randymcfarland1227-wq.github.io/twin-bday-ops/
 
-## How it works
-1. **Pick the trip.** Three postcard cards (Richmond, Charlottesville cabin, Raleigh) with drive times for each twin, vibe meters, and the price per friend. Each twin taps a heart; when both pick the same one you can lock it in. An "At a glance" table compares them side by side.
-2. **Who's coming & how.** Nights, friends from each city, hotel / mix / cabin, the Hilton Friends & Family rate, and the cat plan. Every price on the page updates as you change these.
-3. **The weekend.** Day-by-day plan for any trip. Turn off anything you'd skip and tap "change" to enter a real price.
-4. **What it costs each person.** The per-person split for the twins, friends staying over and local friends, a plain-language "how we got these numbers", and an invite text ready to copy.
-5. **To-do list.** Ticks save on your phone. Filter to Randy's or Riley's list. Extra to-dos appear automatically when a choice needs them (cabin deposits, cat sitter, Hilton rate).
+## Tabs
+Each section is its own tab (bottom bar on phones, pill bar on desktop). Links like `#/money` open a tab directly.
 
-**Share this plan** (bottom of the page) makes a link with your hearts, settings, price changes and ticks, so the other twin opens exactly the same plan.
+- **Trip** — the invite card, then three poster cards (Richmond, Charlottesville cabin, Raleigh) with drive times for each twin, vibe meters and the price per friend. Each twin hearts one; when both match you can lock it in. "Side by side" compares them.
+- **Crew** — friends from each city, nights, hotel / mix / cabin, the Hilton Friends & Family rate and the cat plan. Every price on every tab follows these.
+- **Weekend** — day-by-day plan for the chosen trip. Switch off anything you'd skip and edit any price.
+- **Money** — what each twin, each friend staying over and each local friend pays, how it adds up, and an invite text to copy.
+- **To-dos** — ticks save on the phone; filter to Randy's or Riley's list. Extra to-dos appear when a choice needs them.
+
+**Share plan** makes a link with hearts, settings, prices and ticks, so the other twin opens the same plan.
 
 ## Files
 - `index.html`, `styles/app.css`, `src/app.js` — the page (plain HTML/CSS/JS, no build step)
+- `src/icons.js`, `src/art.js` — line icons and the drawn trip posters
 - `src/data.js` — the trip ideas and to-do templates (from `seedData.json`)
 - `src/calculator.js` — cost math, covered by `tests/calculator.test.mjs`
 
