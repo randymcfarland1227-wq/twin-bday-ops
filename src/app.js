@@ -3,10 +3,10 @@
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
 import { INITIAL_DATA } from "./data.js";
-import { icon, mark } from "./icons.js?v=20261215c";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215c";
-import * as M from "./model.js?v=20261215c";
-import * as Song from "./song.js?v=20261215c";
+import { icon, mark } from "./icons.js?v=20261215d";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215d";
+import * as M from "./model.js?v=20261215d";
+import * as Song from "./song.js?v=20261215d";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -332,7 +332,7 @@ function avatar(key, cls = "") {
   const name = isTwin ? key : p && p.name;
   const tone = isTwin ? (key === "Randy" ? "t-randy" : "t-riley") : `t-${(p && p.ride) || "own"}`;
   if (src) return `<span class="av ${cls}"><img src="${src}" alt="" /></span>`;
-  const ini = initials(name);
+  const ini = isTwin ? key.slice(0, 2) : initials(name);
   return `<span class="av ${tone} ${ini ? "" : "av-empty"} ${cls}" aria-hidden="true">${ini ? esc(ini) : icon("users")}</span>`;
 }
 
@@ -1340,6 +1340,7 @@ window.addEventListener("hashchange", () => {
   ui.tab = next;
   ui.adding = false;
   ui.enterAnim = true;
+  if (ui.sheet) closeSheet();
   if (fromLink) Song.prepare(state.song && state.song.url);
   render();
   window.scrollTo(0, 0);

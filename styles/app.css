@@ -698,3 +698,5 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
 }
 .dec-c { min-width: 0; }
 .dec-c .seg { width: 100%; }
+.who-top + .fld { margin-top: 14px; }
+.sheet-body > .fld + .fld, .sheet-body > .fld-2 { margin-top: 12px; }
