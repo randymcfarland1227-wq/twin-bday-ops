@@ -334,7 +334,7 @@ img { display: block; max-width: 100%; }
 
 /* Compare */
 .compare { padding: var(--cpad); }
-.cmp-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.7fr; align-items: center; gap: 6px; width: 100%; padding: 10px 8px; border-radius: 10px; text-align: right; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.cmp-row { display: grid; grid-template-columns: 1.4fr 1fr 0.7fr; align-items: center; gap: 6px; width: 100%; padding: 10px 8px; border-radius: 10px; text-align: right; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
 .cmp-row > :first-child { text-align: left; }
 .cmp-head { padding-top: 10px; padding-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--ink-4); text-transform: none; }
 button.cmp-row:hover { background: var(--fill); }
@@ -645,7 +645,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
   .days { grid-template-columns: 1fr 1fr; }
   .tile { flex-basis: 150px; }
   .tc-art { height: 190px; }
-  .facts { grid-template-columns: repeat(4, 1fr); }
+  .facts { grid-template-columns: repeat(3, 1fr); }
   .sheet { left: 50%; right: auto; width: 560px; transform: translateX(-50%); }
   .sheet.enter { animation: up-c 0.34s var(--ease) both; }
   @keyframes up-c { from { transform: translate(-50%, 40px); opacity: 0; } }
@@ -1238,3 +1238,6 @@ button.ix-hero:hover, button.ix-hero:focus-visible { transform: translateY(-4px)
   .ix-amb, .ix-speed { display: none; }
   .ix-st, .ix-fw, .ix-stat, .ix-spawn-row, .ix-hand, .ix-horizon { animation: none !important; opacity: 1; transform: rotate(var(--tilt, 0deg)); }
 }
+
+/* Trip card: three facts, so the last one spans the row on phones */
+@media (max-width: 899px) { .facts > div:last-child:nth-child(odd) { grid-column: span 2; } }

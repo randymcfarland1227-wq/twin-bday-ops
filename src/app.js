@@ -2,13 +2,13 @@
  * Randy & Riley turn 26: the birthday planner.
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
-import { INITIAL_DATA, ROUND5 } from "./data.js?v=20261215x";
-import { icon, mark } from "./icons.js?v=20261215x";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215x";
-import * as M from "./model.js?v=20261215x";
-import * as Song from "./song.js?v=20261215x";
-import * as Shared from "./shared.js?v=20261215x";
-import * as Intro from "./intro.js?v=20261215x";
+import { INITIAL_DATA, ROUND5 } from "./data.js?v=20261215y";
+import { icon, mark } from "./icons.js?v=20261215y";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215y";
+import * as M from "./model.js?v=20261215y";
+import * as Song from "./song.js?v=20261215y";
+import * as Shared from "./shared.js?v=20261215y";
+import * as Intro from "./intro.js?v=20261215y";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -711,7 +711,7 @@ function tripTile(t) {
     <span class="tile-art">${poster(t.look.art, `tile-${t.id}`)}${state.locked === t.id ? `<span class="tile-lock">${icon("lock", "xs")}</span>` : ""}</span>
     <span class="tile-body">
       <span class="tile-name">${esc(short(t))}</span>
-      <span class="tile-meta"><b>${money(sheetFor(t).perStayingFriend)}</b> · ${hrs(Math.min(t.driveHoursFromBaltimore || 99, t.driveHoursFromMorgantown || 99))}</span>
+      <span class="tile-meta">${esc((t.city.split(",")[1] || "").trim() || M.STAYS[t.stay].label)} · ${hrs(Math.min(t.driveHoursFromBaltimore || 99, t.driveHoursFromMorgantown || 99))}</span>
     </span>
     ${h.length ? `<span class="tile-hearts" aria-label="Hearted by ${h.join(" and ")}">${h.map((w) => avatar(w, "av-xs")).join("")}</span>` : ""}
   </button>`;
@@ -747,7 +747,6 @@ function tripCard(t, focus = false) {
         <div><dt>From Baltimore</dt><dd>${hrs(t.driveHoursFromBaltimore)}</dd></div>
         <div><dt>From Morgantown</dt><dd>${hrs(t.driveHoursFromMorgantown)}</dd></div>
         <div><dt>Sleep at</dt><dd>${esc(M.STAYS[t.stay].label)}</dd></div>
-        <div><dt>Friend pays</dt><dd class="amt">${money(sheet.perStayingFriend)}</dd></div>
       </dl>
       <div class="vibes">
         ${vibe("New city energy", "Randy", t.vibeScores.novelty)}
@@ -787,27 +786,24 @@ function tripCard(t, focus = false) {
 function compareCard() {
   const rows = state.trips.map((t) => ({
     t,
-    cost: sheetFor(t).perStayingFriend,
     drive: Math.max(t.driveHoursFromBaltimore, t.driveHoursFromMorgantown),
     vibe: t.vibeScores.novelty + t.vibeScores.sentimental
   }));
-  const minCost = Math.min(...rows.map((r) => r.cost));
   const minDrive = Math.min(...rows.map((r) => r.drive));
   const maxVibe = Math.max(...rows.map((r) => r.vibe));
   return `<section class="card compare">
     <h3 class="card-h">Side by side</h3>
-    <div class="cmp-row cmp-head" aria-hidden="true"><span></span><span>Friend pays</span><span>Longest drive</span><span>Vibe</span></div>
+    <div class="cmp-row cmp-head" aria-hidden="true"><span></span><span>Longest drive</span><span>Vibe</span></div>
     ${rows
       .map(
         (r) => `<button type="button" class="cmp-row ${r.t.id === cur().id ? "on" : ""}" data-action="view" data-id="${esc(r.t.id)}">
           <span class="cmp-name"><i class="dot a-${r.t.look.accent}"></i>${esc(short(r.t))}</span>
-          <span class="${r.cost === minCost ? "best" : ""}">${money(r.cost)}</span>
           <span class="${r.drive === minDrive ? "best" : ""}">${hrs(r.drive)}</span>
           <span class="${r.vibe === maxVibe ? "best" : ""}">${r.vibe}/20</span>
         </button>`
       )
       .join("")}
-    <p class="fine">Green marks the best of each. Prices use each trip's own stay and today's crew.</p>
+    <p class="fine">Green marks the best of each. Costs are on the Money tab.</p>
   </section>`;
 }
 
