@@ -165,14 +165,27 @@ const POSTERS = {
   }
 };
 
-/* Big backdrop for the invite card: sunset sun over a neon floor. */
+/* Big backdrop for the invite card: a wide sunset skyline over a neon floor.
+   Drawn wide so a desktop banner shows the whole scene; phones keep the right side. */
 export function inviteArt() {
   const id = "inv";
-  return `<svg class="invite-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-    ${stripedSun(id, 300, 170, 78, "#ffe27a", "#ff5fa8")}
-    ${skyline(83, 150, 410, 196, 44, "#130a30", "#ffcf7a")}
-    <rect y="196" width="400" height="64" fill="#0f0828"/>
-    ${floor(196, "#ff5fa8", 400, 260)}
+  return `<svg class="invite-art" viewBox="0 0 1000 260" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="${id}-halo"><stop offset="0" stop-color="#ff8ac4" stop-opacity=".45"/><stop offset="1" stop-color="#ff8ac4" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}-pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset=".55" stop-color="#8f6bff"/><stop offset="1" stop-color="#3a1f9e"/></linearGradient>
+      <linearGradient id="${id}-mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a6e"/><stop offset="1" stop-color="#140a33"/></linearGradient>
+    </defs>
+    ${stars(91, 70, 1000, 150)}
+    <circle cx="190" cy="78" r="70" fill="url(#${id}-halo)"/>
+    <ellipse cx="190" cy="80" rx="66" ry="11" fill="none" stroke="#4fe3c1" stroke-opacity=".75" stroke-width="4" transform="rotate(-12 190 80)"/>
+    <circle cx="190" cy="78" r="30" fill="url(#${id}-pl)"/>
+    <path d="M126 92 A66 11 0 0 0 254 66" transform="rotate(-12 190 80)" fill="none" stroke="#4fe3c1" stroke-opacity=".75" stroke-width="4"/>
+    <circle cx="380" cy="40" r="4" fill="#ffb547"/><circle cx="64" cy="140" r="3" fill="#ff5fa8"/>
+    <path d="M0 196 L70 150 L130 176 L210 128 L290 172 L360 146 L440 184 L520 160 L560 196Z" fill="url(#${id}-mt)"/>
+    ${stripedSun(id, 760, 170, 82, "#ffe27a", "#ff5fa8")}
+    ${skyline(83, 540, 1010, 196, 48, "#130a30", "#ffcf7a")}
+    <rect y="196" width="1000" height="64" fill="#0f0828"/>
+    ${floor(196, "#ff5fa8", 1000, 260)}
   </svg>`;
 }
 

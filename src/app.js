@@ -7,8 +7,8 @@
 
 import { INITIAL_DATA } from "./data.js";
 import { calculateScenarioBudget, getActiveOpsTasks, formatCurrency } from "./calculator.js";
-import { icon, mark } from "./icons.js?v=20261215";
-import { poster, inviteArt, POSTER_KINDS } from "./art.js?v=20261215";
+import { icon, mark } from "./icons.js?v=20261215b";
+import { poster, inviteArt, POSTER_KINDS } from "./art.js?v=20261215b";
 
 const STORAGE_KEY = "twin-bday:v2";
 const TWINS = ["Randy", "Riley"];
