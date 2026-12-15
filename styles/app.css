@@ -700,3 +700,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-4); }
 .dec-c .seg { width: 100%; }
 .who-top + .fld { margin-top: 14px; }
 .sheet-body > .fld + .fld, .sheet-body > .fld-2 { margin-top: 12px; }
+@media (min-width: 900px) {
+  .band { height: 128px; background: radial-gradient(60% 120% at 85% 100%, rgba(255, 95, 168, 0.35), transparent 70%), linear-gradient(180deg, #120a30, #3a1260); }
+  .band .invite-art { left: auto; width: auto; height: 100%; aspect-ratio: 1000 / 260; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
+  .band::after { background: linear-gradient(90deg, rgba(10, 7, 22, 0.55) 0%, rgba(10, 7, 22, 0.15) 50%, transparent 70%); }
+}
