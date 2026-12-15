@@ -110,7 +110,7 @@ const POSTERS = {
       </defs>
       <rect width="320" height="200" fill="url(#${id}-sky)"/>
       ${stars(23, 60, 320, 110)}
-      <circle cx="248" cy="46" r="17" fill="#e9fbff"/><circle cx="256" cy="40" r="15" fill="#0b2a40"/>
+      <circle cx="62" cy="48" r="17" fill="#e9fbff"/><circle cx="70" cy="42" r="15" fill="#0b2a40"/>
       <path d="M0 132 L44 96 L82 118 L132 78 L184 116 L226 90 L274 120 L320 98 V200 H0Z" fill="url(#${id}-r1)"/>
       <path d="M0 150 L60 124 L118 144 L170 118 L238 148 L292 130 L320 140 V200 H0Z" fill="url(#${id}-r2)"/>
       <rect y="158" width="320" height="42" fill="#06121f"/>

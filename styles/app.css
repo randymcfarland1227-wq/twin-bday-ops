@@ -597,7 +597,7 @@ small {
 }
 .seg button.is-on {
   color: #170a26;
-  background: var(--chrome);
+  background: linear-gradient(180deg, #ffffff, #ddd5ff);
   box-shadow: 0 6px 18px -8px rgba(206, 196, 255, 0.8);
 }
 .seg-tall {
@@ -2061,7 +2061,7 @@ textarea {
 .progress-top b {
   font: 800 30px/1 var(--display);
 }
-.progress-top b span {
+.progress-top b > span:last-child {
   font: 400 14px var(--body);
   color: var(--ink-2);
 }

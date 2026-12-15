@@ -45,7 +45,7 @@ export function icon(name, cls = "") {
   return `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[name] || ""}</svg>`;
 }
 
-/* The brand mark: a little planet with an orbit and "26". */
+/* The brand mark: a little planet with an orbit and two moons, one per twin. */
 export function mark() {
   return `<svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
     <defs>
@@ -55,6 +55,7 @@ export function mark() {
     </defs>
     <circle cx="20" cy="20" r="12.5" fill="url(#mk-g)"/>
     <ellipse cx="20" cy="20" rx="19" ry="6.2" fill="none" stroke="#4fe3c1" stroke-width="1.6" transform="rotate(-22 20 20)"/>
-    <text x="20" y="24.4" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="11.5" fill="#160a26">26</text>
+    <path d="M13.5 15.5a8 8 0 0 1 7-4.3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="3.6" cy="25.6" r="2.4" fill="#ff5fa8"/><circle cx="36.4" cy="14.4" r="2.4" fill="#4fe3c1"/>
   </svg>`;
 }
