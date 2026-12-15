@@ -2,13 +2,13 @@
  * Randy & Riley turn 26: the birthday planner.
  * Plain ES modules, no build step. Five tabs: Trip, Crew, Weekend, Money, To-dos.
  */
-import { INITIAL_DATA, ROUND5 } from "./data.js?v=20261215w";
-import { icon, mark } from "./icons.js?v=20261215w";
-import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215w";
-import * as M from "./model.js?v=20261215w";
-import * as Song from "./song.js?v=20261215w";
-import * as Shared from "./shared.js?v=20261215w";
-import * as Intro from "./intro.js?v=20261215w";
+import { INITIAL_DATA, ROUND5 } from "./data.js?v=20261215x";
+import { icon, mark } from "./icons.js?v=20261215x";
+import { inviteArt, poster, POSTER_KINDS } from "./art.js?v=20261215x";
+import * as M from "./model.js?v=20261215x";
+import * as Song from "./song.js?v=20261215x";
+import * as Shared from "./shared.js?v=20261215x";
+import * as Intro from "./intro.js?v=20261215x";
 
 /* ------------------------------------------------------------------ */
 /* Setup                                                               */
@@ -339,6 +339,33 @@ async function migrateRound5() {
     if (!trips.some((x) => x.id === t.id) && trips.length < 8) trips.push(sanitizeTrip({ ...JSON.parse(JSON.stringify(t)), look: TRIP_LOOK[t.id] }, trips.length));
   }
   if (JSON.stringify(trips) !== JSON.stringify(state.trips)) set({ trips });
+}
+
+/** Once per shared plan: Randy chose to drop C'ville and Raleigh (Dec 15). */
+async function dropOldTrips() {
+  if (!Shared.enabled()) return;
+  let remote;
+  try {
+    remote = await Shared.pull();
+  } catch {
+    return;
+  }
+  if (remote.migrations && remote.migrations.r5b) return;
+  try {
+    await Shared.put("migrations/r5b", true);
+  } catch {
+    return;
+  }
+  const gone = ["cville-hybrid", "raleigh-full-send"];
+  const trips = state.trips.filter((t) => !gone.includes(t.id));
+  if (trips.length === state.trips.length || !trips.length) return;
+  const patch = { trips };
+  if (gone.includes(state.locked)) patch.locked = null;
+  const votes = { ...state.votes };
+  for (const k of Object.keys(votes)) if (gone.includes(votes[k])) votes[k] = null;
+  patch.votes = votes;
+  if (gone.includes(state.viewing)) patch.viewing = trips[0].id;
+  set(patch);
 }
 
 /** Take what everyone else saved. If the shared copy is new, start it from this device. */
@@ -2038,6 +2065,6 @@ render();
 document.documentElement.classList.add("ready");
 setInterval(tick, 1000);
 if (Shared.enabled()) {
-  pullShared().then(migrateRound5);
+  pullShared().then(migrateRound5).then(dropOldTrips);
   Shared.listen(pullShared);
 }
