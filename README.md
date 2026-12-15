@@ -1,21 +1,25 @@
-# Twin Bday Ops · Dec 27
+# Randy & Riley turn 26 🎂
 
-Ideation, budget split calculator, itinerary builder, and ops checklist for **Randy & Riley's 26th Birthday (Dec 27, 2026)**.
+A birthday planner for **Sunday, December 27, 2026**, built so both twins can use it on a phone without any explaining.
 
-## Features
-- **Scenario Comparison:** Compare *The Hilton Anchor* (Richmond, VA), *The Hybrid Cabin* (Charlottesville / Blue Ridge, VA), *The Full Send* (Raleigh, NC), or add custom destination ideas.
-- **Live Constraint Engine:** Toggle 2 vs 3 nights (Dec 26–28 vs Dec 26–29), lodging mode (`Hilton`, `Hybrid`, `Cabin`) with Hilton Friends & Family discount %, cat plan (`MoTown Sitter` vs `Cat to Bmore`), and guest counts (`Twins`, `Baltimore`, `Morgantown`, `Local`).
-- **Transparent Cost Splits:** Automatically calculates lodging nights/rooms, Hilton savings, twins-only expenses, and per-person estimates for Twins, Overnight Friends, and Local Friends.
-- **Interactive Itinerary & Ops Checklist:** Toggle/edit/add/drag-reorder itinerary items, track conditional ops tasks that react to your constraints, and copy a ready-to-send pitch for Riley or Partiful.
-- **Zero-Build Static App:** Pure HTML, CSS, and ES Modules persisted in `localStorage`.
+Live: https://randymcfarland1227-wq.github.io/twin-bday-ops/
 
-## Local Preview
+## How it works
+1. **Pick the trip.** Three postcard cards (Richmond, Charlottesville cabin, Raleigh) with drive times for each twin, vibe meters, and the price per friend. Each twin taps a heart; when both pick the same one you can lock it in. An "At a glance" table compares them side by side.
+2. **Who's coming & how.** Nights, friends from each city, hotel / mix / cabin, the Hilton Friends & Family rate, and the cat plan. Every price on the page updates as you change these.
+3. **The weekend.** Day-by-day plan for any trip. Turn off anything you'd skip and tap "change" to enter a real price.
+4. **What it costs each person.** The per-person split for the twins, friends staying over and local friends, a plain-language "how we got these numbers", and an invite text ready to copy.
+5. **To-do list.** Ticks save on your phone. Filter to Randy's or Riley's list. Extra to-dos appear automatically when a choice needs them (cabin deposits, cat sitter, Hilton rate).
+
+**Share this plan** (bottom of the page) makes a link with your hearts, settings, price changes and ticks, so the other twin opens exactly the same plan.
+
+## Files
+- `index.html`, `styles/app.css`, `src/app.js` — the page (plain HTML/CSS/JS, no build step)
+- `src/data.js` — the trip ideas and to-do templates (from `seedData.json`)
+- `src/calculator.js` — cost math, covered by `tests/calculator.test.mjs`
+
+## Local preview
 ```bash
 python3 -m http.server 8080
-```
-Then open `http://localhost:8080`.
-
-## Tests
-```bash
 node --test tests/calculator.test.mjs
 ```
